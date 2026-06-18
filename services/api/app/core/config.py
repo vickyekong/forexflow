@@ -60,7 +60,7 @@ class Settings(BaseSettings):
 
         parsed = urlparse(url)
         query = parse_qs(parsed.query)
-        for key in ("channel_binding",):
+        for key in ("channel_binding", "sslmode", "sslrootcert", "options"):
             query.pop(key, None)
         clean_query = urlencode({k: v[0] for k, v in query.items()})
         return urlunparse(parsed._replace(query=clean_query))

@@ -1,12 +1,25 @@
 """Database session management."""
 
+import os
+import ssl
+
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 
 from app.core.config import get_settings
 
 settings = get_settings()
-engine = create_async_engine(settings.database_url, echo=settings.debug, pool_pre_ping=True)
+
+connect_args: dict = {}
+if os.getenv("VERCEL") or "neon.tech" in settings.database_url:
+    connect_args["ssl"] = ssl.create_default_context()
+
+engine = create_async_engine(
+    settings.database_url,
+    echo=settings.debug,
+    pool_pre_ping=True,
+    connect_args=connect_args,
+)
 AsyncSessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 
