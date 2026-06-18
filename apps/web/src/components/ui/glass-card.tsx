@@ -10,9 +10,9 @@ export function GlassCard({ children, className, hover = false }: GlassCardProps
   return (
     <div
       className={cn(
-        "rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl",
+        "rounded-2xl border border-border bg-card backdrop-blur-xl",
         "shadow-[0_8px_32px_rgba(0,0,0,0.12)]",
-        hover && "transition-all duration-300 hover:border-white/20 hover:bg-white/[0.07]",
+        hover && "transition-all duration-300 hover:border-border hover:bg-surface",
         className
       )}
     >
@@ -34,8 +34,8 @@ export function StatCard({ label, value, change, positive, icon }: StatCardProps
     <GlassCard className="p-5" hover>
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-zinc-400">{label}</p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight text-white">{value}</p>
+          <p className="text-sm text-muted">{label}</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-foreground">{value}</p>
           {change && (
             <p className={cn("mt-1 text-xs font-medium", positive ? "text-emerald-400" : "text-red-400")}>
               {change}
@@ -43,7 +43,7 @@ export function StatCard({ label, value, change, positive, icon }: StatCardProps
           )}
         </div>
         {icon && (
-          <div className="rounded-xl bg-white/5 p-2.5 text-zinc-400">{icon}</div>
+          <div className="rounded-xl bg-surface p-2.5 text-muted">{icon}</div>
         )}
       </div>
     </GlassCard>
@@ -60,7 +60,7 @@ export function Badge({ children, variant = "default" }: BadgeProps) {
     buy: "bg-emerald-500/10 border-emerald-500/30 text-emerald-400",
     sell: "bg-red-500/10 border-red-500/30 text-red-400",
     hold: "bg-amber-500/10 border-amber-500/30 text-amber-400",
-    default: "bg-white/5 border-white/10 text-zinc-300",
+    default: "bg-surface border-border text-foreground/80",
   };
   return (
     <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium", variants[variant])}>
@@ -77,8 +77,8 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 export function Button({ className, variant = "primary", size = "md", children, ...props }: ButtonProps) {
   const variants = {
     primary: "bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/25",
-    secondary: "bg-white/10 hover:bg-white/15 text-white border border-white/10",
-    ghost: "hover:bg-white/5 text-zinc-300",
+    secondary: "bg-surface hover:bg-surface text-foreground border border-border",
+    ghost: "hover:bg-surface text-foreground/80",
     danger: "bg-red-600/80 hover:bg-red-500 text-white",
   };
   const sizes = {
