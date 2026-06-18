@@ -2,6 +2,7 @@
 
 import os
 from functools import lru_cache
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -53,10 +54,16 @@ class Settings(BaseSettings):
     @staticmethod
     def _normalize_database_url(url: str) -> str:
         if url.startswith("postgres://"):
-            return url.replace("postgres://", "postgresql+asyncpg://", 1)
-        if url.startswith("postgresql://") and "+asyncpg" not in url:
-            return url.replace("postgresql://", "postgresql+asyncpg://", 1)
-        return url
+            url = url.replace("postgres://", "postgresql+asyncpg://", 1)
+        elif url.startswith("postgresql://") and "+asyncpg" not in url:
+            url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+
+        parsed = urlparse(url)
+        query = parse_qs(parsed.query)
+        for key in ("channel_binding",):
+            query.pop(key, None)
+        clean_query = urlencode({k: v[0] for k, v in query.items()})
+        return urlunparse(parsed._replace(query=clean_query))
 
     @field_validator("database_url", mode="before")
     @classmethod
