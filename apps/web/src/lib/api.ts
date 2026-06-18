@@ -1,4 +1,4 @@
-import { API_URL } from "@/lib/constants";
+import { API_BASE } from "@/lib/constants";
 
 const TOKEN_KEY = "forexflow_token";
 
@@ -26,7 +26,7 @@ export async function api<T>(
   };
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`${API_URL}/api/v1${path}`, { ...options, headers });
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: "Request failed" }));
     throw new Error(err.detail || `HTTP ${res.status}`);

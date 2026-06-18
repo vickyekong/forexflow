@@ -1,5 +1,5 @@
 import { api, getToken, setToken } from "./api";
-import { API_URL } from "./constants";
+import { API_BASE } from "./constants";
 
 export interface MarketOverviewItem {
   symbol: string;
@@ -33,19 +33,19 @@ export interface NotificationPreferences {
 }
 
 export async function fetchPublicForex(): Promise<MarketOverviewItem[]> {
-  const res = await fetch(`${API_URL}/api/v1/market/public/forex`);
+  const res = await fetch(`${API_BASE}/market/public/forex`);
   if (!res.ok) throw new Error("Failed to fetch forex data");
   return res.json();
 }
 
 export async function fetchPublicStocks(): Promise<MarketOverviewItem[]> {
-  const res = await fetch(`${API_URL}/api/v1/market/public/stocks`);
+  const res = await fetch(`${API_BASE}/market/public/stocks`);
   if (!res.ok) throw new Error("Failed to fetch stock data");
   return res.json();
 }
 
 export async function demoLogin(): Promise<void> {
-  const res = await fetch(`${API_URL}/api/v1/auth/demo`, { method: "POST" });
+  const res = await fetch(`${API_BASE}/auth/demo`, { method: "POST" });
   if (!res.ok) throw new Error("Demo login failed");
   const data = await res.json();
   setToken(data.access_token);

@@ -6,6 +6,7 @@ import { Bot, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/glass-card";
 import { demoLogin } from "@/lib/market-api";
 import { setToken } from "@/lib/api";
+import { API_BASE } from "@/lib/constants";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -16,7 +17,7 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/v1/auth/login`, {
+      const res = await fetch(`${API_BASE}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),

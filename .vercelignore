@@ -1,0 +1,10 @@
+**/.venv
+**/__pycache__
+**/node_modules
+.env
+.env.*
+!.env.example
+services/ml-engine
+apps/ws-gateway
+docker-compose.yml
+database

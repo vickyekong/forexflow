@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "experimentalServices": {
+    "web": {
+      "framework": "nextjs",
+      "entrypoint": "apps/web",
+      "routePrefix": "/"
+    },
+    "api": {
+      "framework": "fastapi",
+      "entrypoint": "services/api/app/main.py",
+      "routePrefix": "/api/v1",
+      "maxDuration": 60,
+      "memory": 1024
+    }
+  }
+}
