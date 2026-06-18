@@ -1,5 +1,6 @@
 """ForexFlow FastAPI application entry point."""
 
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -38,13 +39,24 @@ app.add_middleware(SlowAPIMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.app_url, "http://localhost:3000"],
+    allow_origins=list(
+        filter(
+            None,
+            [
+                settings.app_url,
+                "http://localhost:3000",
+                f"https://{os.getenv('VERCEL_URL')}" if os.getenv("VERCEL_URL") else None,
+                "https://forexflow-mu.vercel.app",
+            ],
+        )
+    ),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-API_PREFIX = "/api/v1"
+# Vercel strips routePrefix (/api/v1) before requests reach FastAPI.
+API_PREFIX = "" if os.getenv("VERCEL") else "/api/v1"
 app.include_router(auth.router, prefix=API_PREFIX)
 app.include_router(signals.router, prefix=API_PREFIX)
 app.include_router(trades.router, prefix=API_PREFIX)

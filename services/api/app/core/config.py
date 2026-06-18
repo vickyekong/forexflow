@@ -1,10 +1,15 @@
 """ForexFlow application configuration."""
 
-from pydantic_settings import BaseSettings
+import os
 from functools import lru_cache
+
+from pydantic import model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
     app_name: str = "ForexFlow API"
     app_url: str = "http://localhost:3000"
     debug: bool = False
@@ -45,9 +50,45 @@ class Settings(BaseSettings):
     max_open_trades: int = 5
     max_spread_pips: float = 3.0
 
-    class Config:
-        env_file = ".env"
-        extra = "ignore"
+    @staticmethod
+    def _normalize_database_url(url: str) -> str:
+        if url.startswith("postgres://"):
+            return url.replace("postgres://", "postgresql+asyncpg://", 1)
+        if url.startswith("postgresql://") and "+asyncpg" not in url:
+            return url.replace("postgresql://", "postgresql+asyncpg://", 1)
+        return url
+
+    @model_validator(mode="before")
+    @classmethod
+    def resolve_cloud_env(cls, values):
+        if not isinstance(values, dict):
+            return values
+
+        if not values.get("database_url") or "localhost" in str(values.get("database_url", "")):
+            for key in ("DATABASE_URL", "POSTGRES_URL", "POSTGRES_PRISMA_URL"):
+                raw = os.getenv(key)
+                if raw:
+                    values["database_url"] = cls._normalize_database_url(raw)
+                    break
+
+        if not values.get("redis_url") or values.get("redis_url") == "redis://localhost:6379/0":
+            for key in ("REDIS_URL", "KV_URL"):
+                raw = os.getenv(key)
+                if raw:
+                    values["redis_url"] = raw
+                    break
+
+        if values.get("app_url") in (None, "http://localhost:3000"):
+            app_url = os.getenv("APP_URL")
+            if app_url:
+                values["app_url"] = app_url
+            elif os.getenv("VERCEL_PROJECT_PRODUCTION_URL"):
+                values["app_url"] = f"https://{os.getenv('VERCEL_PROJECT_PRODUCTION_URL')}"
+
+        if values.get("jwt_secret") in (None, "change-me") and os.getenv("JWT_SECRET"):
+            values["jwt_secret"] = os.getenv("JWT_SECRET")
+
+        return values
 
 
 @lru_cache
