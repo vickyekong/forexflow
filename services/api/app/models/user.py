@@ -20,7 +20,7 @@ trade_mode_enum = PgEnum("paper", "demo", "live", name="trade_mode", create_type
 asset_class_enum = PgEnum("forex", "stock", name="asset_class", create_type=False)
 timeframe_enum = PgEnum("1m", "5m", "15m", "1h", "4h", "1d", name="timeframe", create_type=False)
 notification_channel_enum = PgEnum(
-    "telegram", "whatsapp", "email", "push", "webhook", name="notification_channel", create_type=False
+    "telegram", "whatsapp", "email", "push", "webhook", "web", name="notification_channel", create_type=False
 )
 
 

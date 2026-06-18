@@ -13,7 +13,7 @@ CREATE TYPE signal_direction AS ENUM ('BUY', 'SELL', 'HOLD');
 CREATE TYPE trade_status AS ENUM ('pending', 'open', 'closed', 'cancelled', 'rejected');
 CREATE TYPE trade_mode AS ENUM ('paper', 'demo', 'live');
 CREATE TYPE order_type AS ENUM ('market', 'limit', 'stop', 'stop_limit');
-CREATE TYPE notification_channel AS ENUM ('telegram', 'whatsapp', 'email', 'push', 'webhook');
+CREATE TYPE notification_channel AS ENUM ('telegram', 'whatsapp', 'email', 'push', 'webhook', 'web');
 CREATE TYPE broker_provider AS ENUM ('oanda', 'mt5', 'binance', 'interactive_brokers', 'custom');
 CREATE TYPE timeframe AS ENUM ('1m', '5m', '15m', '1h', '4h', '1d');
 CREATE TYPE audit_action AS ENUM ('login', 'logout', 'trade_open', 'trade_close', 'signal_generate', 'settings_change', 'api_key_create', 'subscription_change');

@@ -30,23 +30,32 @@ export default function SettingsPage() {
   }, []);
 
   const handleSave = async () => {
-    if (!isAuthenticated()) {
-      await demoLogin();
-    }
     setSaving(true);
+    setMessage("");
     try {
+      if (!isAuthenticated()) {
+        await demoLogin();
+      }
+      const base = prefs ?? {
+        channels: ["web"],
+        email_enabled: true,
+        signal_alerts: true,
+        trade_alerts: true,
+        risk_alerts: true,
+        market_commentary: false,
+      };
       const channels = ["web"];
-      if (prefs?.email_enabled) channels.push("email");
+      if (base.email_enabled) channels.push("email");
       if (telegramId) channels.push("telegram");
 
       const updated = await updateNotificationPreferences({
         channels,
         telegram_chat_id: telegramId || null,
-        email_enabled: prefs?.email_enabled,
-        signal_alerts: prefs?.signal_alerts,
-        trade_alerts: prefs?.trade_alerts,
-        risk_alerts: prefs?.risk_alerts,
-        market_commentary: prefs?.market_commentary,
+        email_enabled: base.email_enabled,
+        signal_alerts: base.signal_alerts,
+        trade_alerts: base.trade_alerts,
+        risk_alerts: base.risk_alerts,
+        market_commentary: base.market_commentary,
       });
       setPrefs(updated);
       setMessage("Preferences saved");
@@ -58,8 +67,12 @@ export default function SettingsPage() {
   };
 
   const handleTest = async () => {
-    if (!isAuthenticated()) await demoLogin();
+    setMessage("");
     try {
+      if (!isAuthenticated()) {
+        await demoLogin();
+      }
+      await handleSave();
       const result = await sendTestNotification();
       setMessage(`Test sent: ${JSON.stringify(result)}`);
     } catch (e) {
