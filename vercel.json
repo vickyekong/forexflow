@@ -11,7 +11,12 @@
       "entrypoint": "services/api/app/main.py",
       "routePrefix": "/api/v1",
       "maxDuration": 60,
-      "memory": 1024
+      "memory": 1024,
+      "excludeFiles": [
+        "services/api/requirements.docker.txt",
+        "services/api/Dockerfile",
+        "services/api/.venv/**"
+      ]
     }
   }
 }

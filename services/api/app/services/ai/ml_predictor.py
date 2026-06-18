@@ -29,7 +29,7 @@ class MLPredictor:
             path = self.model_path / f"{symbol.replace('/', '_')}_{model_type}.json"
             if path.exists() and model_type == "xgboost":
                 try:
-                    import xgboost as xgb
+                    import xgboost as xgb  # optional; not installed on Vercel
                     self._models[f"{symbol}_{model_type}"] = xgb.XGBClassifier()
                     self._models[f"{symbol}_{model_type}"].load_model(str(path))
                 except Exception:
