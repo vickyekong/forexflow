@@ -1,0 +1,16 @@
+{
+  "name": "@forexflow/ws-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "ioredis": "^5.4.2",
+    "ws": "^8.18.0",
+    "jsonwebtoken": "^9.0.2",
+    "dotenv": "^16.4.7"
+  }
+}
