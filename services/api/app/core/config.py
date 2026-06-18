@@ -3,7 +3,7 @@
 import os
 from functools import lru_cache
 
-from pydantic import model_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -57,6 +57,13 @@ class Settings(BaseSettings):
         if url.startswith("postgresql://") and "+asyncpg" not in url:
             return url.replace("postgresql://", "postgresql+asyncpg://", 1)
         return url
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_field(cls, value):
+        if isinstance(value, str):
+            return cls._normalize_database_url(value)
+        return value
 
     @model_validator(mode="before")
     @classmethod
