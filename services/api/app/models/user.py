@@ -5,11 +5,23 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Optional
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Numeric, String, Text, func
+from sqlalchemy import Boolean, DateTime, Enum as PgEnum, ForeignKey, Numeric, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+
+user_role_enum = PgEnum("user", "trader", "admin", "superadmin", name="user_role", create_type=False)
+subscription_tier_enum = PgEnum("free", "starter", "pro", "enterprise", name="subscription_tier", create_type=False)
+subscription_status_enum = PgEnum("active", "past_due", "canceled", "trialing", name="subscription_status", create_type=False)
+signal_direction_enum = PgEnum("BUY", "SELL", "HOLD", name="signal_direction", create_type=False)
+trade_status_enum = PgEnum("pending", "open", "closed", "cancelled", "rejected", name="trade_status", create_type=False)
+trade_mode_enum = PgEnum("paper", "demo", "live", name="trade_mode", create_type=False)
+asset_class_enum = PgEnum("forex", "stock", name="asset_class", create_type=False)
+timeframe_enum = PgEnum("1m", "5m", "15m", "1h", "4h", "1d", name="timeframe", create_type=False)
+notification_channel_enum = PgEnum(
+    "telegram", "whatsapp", "email", "push", "webhook", name="notification_channel", create_type=False
+)
 
 
 class User(Base):
@@ -19,7 +31,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     full_name: Mapped[Optional[str]] = mapped_column(String(255))
-    role: Mapped[str] = mapped_column(String(20), default="user")
+    role: Mapped[str] = mapped_column(user_role_enum, default="user")
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     onboarding_completed: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -38,8 +50,8 @@ class Subscription(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
     stripe_customer_id: Mapped[Optional[str]] = mapped_column(String(255))
     stripe_subscription_id: Mapped[Optional[str]] = mapped_column(String(255))
-    tier: Mapped[str] = mapped_column(String(20), default="free")
-    status: Mapped[str] = mapped_column(String(20), default="trialing")
+    tier: Mapped[str] = mapped_column(subscription_tier_enum, default="free")
+    status: Mapped[str] = mapped_column(subscription_status_enum, default="trialing")
     current_period_end: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     user: Mapped["User"] = relationship(back_populates="subscription")
 
@@ -74,15 +86,15 @@ class Signal(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
-    asset_class: Mapped[str] = mapped_column(String(10), default="forex")
+    asset_class: Mapped[str] = mapped_column(asset_class_enum, default="forex")
     pair_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("currency_pairs.id"))
     stock_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("stock_symbols.id"))
-    direction: Mapped[str] = mapped_column(String(10))
+    direction: Mapped[str] = mapped_column(signal_direction_enum)
     confidence: Mapped[Decimal] = mapped_column(Numeric(5, 4))
     entry_price: Mapped[Optional[Decimal]] = mapped_column(Numeric(18, 8))
     stop_loss: Mapped[Optional[Decimal]] = mapped_column(Numeric(18, 8))
     take_profit: Mapped[Optional[Decimal]] = mapped_column(Numeric(18, 8))
-    timeframe: Mapped[str] = mapped_column(String(5))
+    timeframe: Mapped[str] = mapped_column(timeframe_enum)
     rationale: Mapped[Optional[str]] = mapped_column(Text)
     indicators_snapshot: Mapped[Optional[dict]] = mapped_column(JSONB)
     ml_model_version: Mapped[Optional[str]] = mapped_column(String(50))
@@ -96,13 +108,13 @@ class Trade(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
-    asset_class: Mapped[str] = mapped_column(String(10), default="forex")
+    asset_class: Mapped[str] = mapped_column(asset_class_enum, default="forex")
     pair_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("currency_pairs.id"))
     stock_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("stock_symbols.id"))
     signal_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("signals.id"))
-    direction: Mapped[str] = mapped_column(String(10))
-    mode: Mapped[str] = mapped_column(String(10), default="paper")
-    status: Mapped[str] = mapped_column(String(20), default="pending")
+    direction: Mapped[str] = mapped_column(signal_direction_enum)
+    mode: Mapped[str] = mapped_column(trade_mode_enum, default="paper")
+    status: Mapped[str] = mapped_column(trade_status_enum, default="pending")
     entry_price: Mapped[Optional[Decimal]] = mapped_column(Numeric(18, 8))
     exit_price: Mapped[Optional[Decimal]] = mapped_column(Numeric(18, 8))
     stop_loss: Mapped[Optional[Decimal]] = mapped_column(Numeric(18, 8))
@@ -133,10 +145,10 @@ class BacktestRun(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
-    asset_class: Mapped[str] = mapped_column(String(10), default="forex")
+    asset_class: Mapped[str] = mapped_column(asset_class_enum, default="forex")
     pair_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("currency_pairs.id"))
     stock_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("stock_symbols.id"))
-    timeframe: Mapped[str] = mapped_column(String(5))
+    timeframe: Mapped[str] = mapped_column(timeframe_enum)
     start_date: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     end_date: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     initial_balance: Mapped[Decimal] = mapped_column(Numeric(18, 4), default=Decimal("10000"))
@@ -146,7 +158,7 @@ class BacktestRun(Base):
     sharpe_ratio: Mapped[Optional[Decimal]] = mapped_column(Numeric(10, 4))
     max_drawdown_pct: Mapped[Optional[Decimal]] = mapped_column(Numeric(10, 4))
     equity_curve: Mapped[Optional[list]] = mapped_column(JSONB)
-    status: Mapped[str] = mapped_column(String(20), default="pending")
+    status: Mapped[str] = mapped_column(trade_status_enum, default="pending")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -169,7 +181,7 @@ class Notification(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
-    channel: Mapped[str] = mapped_column(String(20))
+    channel: Mapped[str] = mapped_column(notification_channel_enum)
     title: Mapped[str] = mapped_column(String(255))
     body: Mapped[Optional[str]] = mapped_column(Text)
     payload: Mapped[Optional[dict]] = mapped_column(JSONB)
