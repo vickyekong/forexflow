@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.models.schemas import DashboardStats, RiskProfileResponse, RiskProfileUpdate
+from app.models.schemas import DashboardStats, EquityCurvePoint, RiskProfileResponse, RiskProfileUpdate
 from app.models.user import Signal, Trade, User
 from app.services.risk.manager import RiskManager
 
@@ -64,6 +64,34 @@ async def dashboard_stats(
         daily_drawdown_pct=round(abs(min(daily_pnl, 0)) / 10000 * 100, 2),
         portfolio_equity=round(10000 + total_pnl, 2),
     )
+
+
+@router.get("/equity-curve", response_model=list[EquityCurvePoint])
+async def equity_curve(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    initial_balance = 10000.0
+    result = await db.execute(
+        select(Trade)
+        .where(Trade.user_id == user.id, Trade.status == "closed")
+        .order_by(Trade.closed_at.asc())
+    )
+    closed_trades = result.scalars().all()
+
+    points: list[EquityCurvePoint] = [
+        EquityCurvePoint(day="Start", equity=initial_balance),
+    ]
+    balance = initial_balance
+    for trade in closed_trades:
+        balance += float(trade.pnl or 0)
+        label = trade.closed_at.strftime("%b %d") if trade.closed_at else "Closed"
+        points.append(EquityCurvePoint(day=label, equity=round(balance, 2)))
+
+    if len(points) == 1:
+        points.append(EquityCurvePoint(day="Today", equity=initial_balance))
+
+    return points
 
 
 @router.get("/risk", response_model=RiskProfileResponse)

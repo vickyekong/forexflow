@@ -1,5 +1,5 @@
 import { api, getToken, setToken } from "./api";
-import { API_BASE } from "./constants";
+import { API_BASE, type AssetClass } from "./constants";
 
 export interface MarketOverviewItem {
   symbol: string;
@@ -87,4 +87,68 @@ export async function sendTestNotification(): Promise<Record<string, unknown>> {
 
 export function isAuthenticated(): boolean {
   return !!getToken();
+}
+
+export interface DashboardStats {
+  total_pnl: number;
+  win_rate: number;
+  open_trades: number;
+  signals_today: number;
+  daily_drawdown_pct: number;
+  portfolio_equity: number;
+}
+
+export interface SignalItem {
+  id: string;
+  symbol: string;
+  asset_class: "forex" | "stock";
+  direction: string;
+  confidence: number;
+  entry_price?: number | null;
+  stop_loss?: number | null;
+  take_profit?: number | null;
+  timeframe: string;
+  rationale?: string | null;
+  created_at: string;
+}
+
+export interface TradeItem {
+  id: string;
+  symbol: string;
+  asset_class: "forex" | "stock";
+  direction: string;
+  mode: string;
+  status: string;
+  entry_price?: number | null;
+  stop_loss?: number | null;
+  take_profit?: number | null;
+  lot_size: number;
+  pnl?: number | null;
+  opened_at?: string | null;
+}
+
+export interface EquityCurvePoint {
+  day: string;
+  equity: number;
+}
+
+export async function fetchDashboardStats(): Promise<DashboardStats> {
+  return api<DashboardStats>("/dashboard/stats");
+}
+
+export async function fetchEquityCurve(): Promise<EquityCurvePoint[]> {
+  return api<EquityCurvePoint[]>("/dashboard/equity-curve");
+}
+
+export async function fetchSignals(limit = 10, assetClass?: AssetClass): Promise<SignalItem[]> {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (assetClass) params.set("asset_class", assetClass);
+  return api<SignalItem[]>(`/signals/?${params}`);
+}
+
+export async function fetchTrades(assetClass?: AssetClass): Promise<TradeItem[]> {
+  const params = new URLSearchParams();
+  if (assetClass) params.set("asset_class", assetClass);
+  const qs = params.toString();
+  return api<TradeItem[]>(`/trades/${qs ? `?${qs}` : ""}`);
 }

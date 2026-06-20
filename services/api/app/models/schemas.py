@@ -159,3 +159,8 @@ class DashboardStats(BaseModel):
     signals_today: int
     daily_drawdown_pct: float
     portfolio_equity: float
+
+
+class EquityCurvePoint(BaseModel):
+    day: str
+    equity: float
