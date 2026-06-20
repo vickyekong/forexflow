@@ -1,4 +1,4 @@
-"""ForexFlow FastAPI application entry point."""
+"""Trigga FX FastAPI application entry point."""
 
 import os
 from contextlib import asynccontextmanager
@@ -71,4 +71,4 @@ app.include_router(webhooks.router, prefix=API_PREFIX)
 
 @app.get("/health")
 async def health():
-    return {"status": "healthy", "service": "forexflow-api", "version": "1.0.0"}
+    return {"status": "healthy", "service": "trigga-fx-api", "version": "1.0.0"}

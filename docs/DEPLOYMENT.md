@@ -1,4 +1,4 @@
-# ForexFlow Deployment Guide
+# Trigga FX Deployment Guide
 
 ## Prerequisites
 

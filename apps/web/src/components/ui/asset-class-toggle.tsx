@@ -12,17 +12,17 @@ interface AssetClassToggleProps {
 
 export function AssetClassToggle({ value, onChange, className }: AssetClassToggleProps) {
   return (
-    <div className={cn("inline-flex rounded-xl border border-white/10 bg-white/5 p-1", className)}>
+    <div className={cn("inline-flex rounded-md border border-border bg-surface p-1", className)}>
       {(["forex", "stock"] as const).map((option) => (
         <button
           key={option}
           type="button"
           onClick={() => onChange(option)}
           className={cn(
-            "rounded-lg px-4 py-2 text-sm font-medium capitalize transition-all",
+            "rounded px-4 py-2 text-sm font-medium capitalize transition-all",
             value === option
-              ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/25"
-              : "text-zinc-400 hover:text-white"
+              ? "btn-gradient shadow-lg shadow-purple/20"
+              : "text-muted hover:text-lilac"
           )}
         >
           {option === "forex" ? "Forex" : "Stocks"}

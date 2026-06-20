@@ -28,7 +28,7 @@ export default function TradesPage() {
               key={f}
               onClick={() => setFilter(f)}
               className={`rounded-lg px-3 py-1.5 text-xs capitalize ${
-                filter === f ? "bg-indigo-600 text-white" : "bg-white/5 text-zinc-400"
+                filter === f ? "btn-gradient text-white" : "bg-surface text-muted"
               }`}
             >
               {f === "all" ? "All Assets" : f}

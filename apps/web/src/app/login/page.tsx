@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Bot, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/glass-card";
 import { demoLogin } from "@/lib/market-api";
 import { setToken } from "@/lib/api";
 import { API_BASE } from "@/lib/constants";
+
+const inputClass =
+  "mt-1 w-full rounded-md border border-border bg-surface px-4 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent/50 focus:outline-none";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -41,32 +44,23 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-950 p-6">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900/20 via-zinc-950 to-zinc-950" />
-      <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
+    <div className="fintech-shell flex min-h-screen items-center justify-center bg-background p-6">
+      <div className="relative w-full max-w-md rounded-lg border border-border bg-card p-8">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600">
-            <Bot className="h-6 w-6 text-white" />
+          <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-md border border-purple/40 bg-accent-muted font-mono text-sm font-bold text-lilac">
+            TF
           </div>
-          <h1 className="text-2xl font-bold text-white">Welcome back</h1>
-          <p className="mt-1 text-sm text-zinc-400">Sign in to your ForexFlow account</p>
+          <h1 className="text-xl font-semibold text-foreground">Sign in</h1>
+          <p className="mt-1 text-sm text-muted">Access your Trigga FX terminal</p>
         </div>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
-            <label className="text-xs text-zinc-500">Email</label>
-            <input
-              type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white"
-              placeholder="you@example.com"
-            />
+            <label className="text-[11px] uppercase tracking-wider text-muted">Email</label>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} placeholder="you@example.com" />
           </div>
           <div>
-            <label className="text-xs text-zinc-500">Password</label>
-            <input
-              type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white"
-              placeholder="••••••••"
-            />
+            <label className="text-[11px] uppercase tracking-wider text-muted">Password</label>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} placeholder="••••••••" />
           </div>
           {error && <p className="text-sm text-red-400">{error}</p>}
           <Button type="submit" className="w-full">Sign In <ArrowRight className="h-4 w-4" /></Button>
@@ -74,8 +68,8 @@ export default function LoginPage() {
         <Button variant="secondary" className="mt-3 w-full" onClick={handleDemo}>
           Continue with Demo Account
         </Button>
-        <p className="mt-6 text-center text-sm text-zinc-500">
-          No account? <Link href="/onboarding" className="text-indigo-400 hover:underline">Start free trial</Link>
+        <p className="mt-6 text-center text-sm text-muted">
+          No account? <Link href="/onboarding" className="text-lilac hover:underline">Start free trial</Link>
         </p>
       </div>
     </div>

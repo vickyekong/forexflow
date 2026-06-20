@@ -117,13 +117,13 @@ export default function SettingsPage() {
                   type="checkbox"
                   checked={prefs?.[key] ?? true}
                   onChange={() => toggle(key)}
-                  className="accent-indigo-500"
+                  className="accent-purple-500"
                 />
               </label>
             ))}
           </div>
 
-          {message && <p className="mt-4 text-sm text-indigo-300">{message}</p>}
+          {message && <p className="mt-4 text-sm text-lilac">{message}</p>}
 
           <div className="mt-6 flex gap-3">
             <Button className="flex-1" onClick={handleSave} disabled={saving}>

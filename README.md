@@ -1,4 +1,4 @@
-# ForexFlow — AI-Powered Forex Trading Platform
+# Trigga FX — AI-Powered Forex Trading Platform
 
 Production-grade SaaS platform for AI trade signal generation on **forex and stocks**, with automated execution, backtesting, and real-time market analysis.
 

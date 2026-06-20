@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply ForexFlow schema to Neon Postgres."""
+"""Apply Trigga FX schema to Neon Postgres."""
 
 from __future__ import annotations
 

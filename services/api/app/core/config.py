@@ -1,4 +1,4 @@
-"""ForexFlow application configuration."""
+"""Trigga FX application configuration."""
 
 import os
 from functools import lru_cache
@@ -11,7 +11,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    app_name: str = "ForexFlow API"
+    app_name: str = "Trigga FX API"
     app_url: str = "http://localhost:3000"
     debug: bool = False
 

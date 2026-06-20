@@ -1,4 +1,4 @@
-# ForexFlow MVP Roadmap
+# Trigga FX MVP Roadmap
 
 ## Phase 1: Foundation (Weeks 1-4) ✅
 

@@ -151,7 +151,7 @@ class NotificationService:
 
     def _format_signal_markdown(self, title: str, body: str, payload: dict) -> str:
         return (
-            f"🔔 *ForexFlow — {title}*\n\n"
+            f"🔔 *Trigga FX — {title}*\n\n"
             f"{body.replace('|', '·')}\n\n"
             f"_Timeframe: {payload.get('timeframe', 'N/A')}_"
         )
@@ -183,7 +183,7 @@ class NotificationService:
             from email.mime.text import MIMEText
 
             msg = MIMEText(body)
-            msg["Subject"] = f"ForexFlow: {subject}"
+            msg["Subject"] = f"Trigga FX: {subject}"
             msg["From"] = settings.smtp_from
             msg["To"] = to
 

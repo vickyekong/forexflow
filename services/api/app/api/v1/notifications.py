@@ -144,7 +144,7 @@ async def send_test_notification(user: User = Depends(get_current_user), db: Asy
             "stop_loss": 1.0820,
             "take_profit": 1.0900,
             "timeframe": "1h",
-            "rationale": "Test notification from ForexFlow settings.",
+            "rationale": "Test notification from Trigga FX settings.",
         },
     )
     return result

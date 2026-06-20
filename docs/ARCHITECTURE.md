@@ -1,8 +1,8 @@
-# ForexFlow Architecture
+# Trigga FX Architecture
 
 ## System Overview
 
-ForexFlow is a modular, microservices-based SaaS platform for AI-powered forex trading. The architecture prioritizes low-latency signal generation, horizontal scalability, and clean separation of concerns.
+Trigga FX is a modular, microservices-based SaaS platform for AI-powered forex trading. The architecture prioritizes low-latency signal generation, horizontal scalability, and clean separation of concerns.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐

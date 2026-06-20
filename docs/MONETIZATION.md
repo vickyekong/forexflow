@@ -1,8 +1,8 @@
-# ForexFlow Monetization Strategy
+# Trigga FX Monetization Strategy
 
 ## Revenue Model
 
-ForexFlow operates as a **B2C SaaS** platform with tiered subscriptions, marketplace commissions, and premium add-ons.
+Trigga FX operates as a **B2C SaaS** platform with tiered subscriptions, marketplace commissions, and premium add-ons.
 
 ## Subscription Tiers
 
@@ -28,7 +28,7 @@ ForexFlow operates as a **B2C SaaS** platform with tiered subscriptions, marketp
 
 ### 1. Strategy Marketplace (20% commission)
 
-Traders publish strategies; subscribers pay $9-49/month per strategy. ForexFlow takes 20% platform fee.
+Traders publish strategies; subscribers pay $9-49/month per strategy. Trigga FX takes 20% platform fee.
 
 **Projected:** 50 strategies × 30 subs avg × $25 × 20% = **$7,500/mo** at scale
 

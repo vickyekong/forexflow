@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Bot, Zap, Shield, BarChart3, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Zap, Shield, BarChart3, ArrowRight, CheckCircle2, LineChart } from "lucide-react";
 import { Button } from "@/components/ui/glass-card";
+import { cn } from "@/lib/utils";
 
 const features = [
-  { icon: Zap, title: "AI Signal Generation", desc: "Multi-factor analysis for forex pairs and stocks" },
-  { icon: Bot, title: "Automated Trading", desc: "Paper, demo, and live execution with smart order management" },
-  { icon: BarChart3, title: "Backtesting Engine", desc: "Historical replay with Sharpe ratio, drawdown, and equity curves" },
-  { icon: Shield, title: "Risk Management", desc: "Drawdown limits, position sizing, emergency shutdown" },
+  { icon: Zap, title: "AI Signals", desc: "Multi-factor analysis across FX pairs and equities" },
+  { icon: LineChart, title: "Auto Execution", desc: "Paper, demo, and live routing with smart order logic" },
+  { icon: BarChart3, title: "Backtesting", desc: "Sharpe, drawdown, and equity curve replay" },
+  { icon: Shield, title: "Risk Controls", desc: "Position limits, drawdown caps, emergency halt" },
 ];
 
 const plans = [
@@ -20,94 +21,91 @@ const plans = [
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900/30 via-zinc-950 to-zinc-950" />
-
-      <nav className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
+    <div className="fintech-shell min-h-screen bg-background">
+      <nav className="relative z-10 mx-auto flex max-w-6xl items-center justify-between border-b border-border px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600">
-            <Bot className="h-5 w-5 text-white" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-md border border-purple/40 bg-accent-muted font-mono text-sm font-bold text-lilac">
+            TF
           </div>
-          <span className="text-xl font-bold text-white">ForexFlow</span>
+          <div>
+            <span className="text-base font-semibold tracking-tight text-foreground">Trigga FX</span>
+            <p className="text-[10px] uppercase tracking-widest text-muted">Trading Terminal</p>
+          </div>
         </div>
         <div className="flex items-center gap-4">
-          <Link href="/login" className="text-sm text-zinc-400 hover:text-white">Sign In</Link>
+          <Link href="/login" className="text-sm text-muted hover:text-foreground">Sign In</Link>
           <Link href="/onboarding">
             <Button>Get Started <ArrowRight className="h-4 w-4" /></Button>
           </Link>
         </div>
       </nav>
 
-      <section className="relative z-10 mx-auto max-w-7xl px-6 pb-24 pt-20 text-center">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <span className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-medium text-indigo-300">
-            AI-Powered Forex Intelligence
-          </span>
-          <h1 className="mt-6 text-5xl font-bold tracking-tight text-white sm:text-7xl">
-            Trade Smarter with{" "}
-            <span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">
-              AI Signals
-            </span>
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-20 pt-16">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-lilac">Institutional-grade FX intelligence</p>
+          <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-foreground sm:text-6xl">
+            Execute with precision.
+            <span className="block text-muted">Signals, risk, and automation in one terminal.</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-zinc-400">
-            Professional-grade trading platform for forex and stocks — AI signal generation,
-            automated execution, backtesting, and real-time market analysis.
+          <p className="mt-6 max-w-xl text-base text-muted">
+            Trigga FX delivers AI-driven trade signals, automated execution, and real-time market data — built for serious traders.
           </p>
-          <div className="mt-10 flex items-center justify-center gap-4">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/onboarding">
               <Button size="lg">Start Free Trial <ArrowRight className="h-4 w-4" /></Button>
             </Link>
             <Link href="/dashboard">
-              <Button variant="secondary" size="lg">View Demo Dashboard</Button>
+              <Button variant="secondary" size="lg">Open Demo Terminal</Button>
             </Link>
           </div>
         </motion.div>
       </section>
 
-      <section className="relative z-10 mx-auto max-w-7xl px-6 py-20">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="relative z-10 mx-auto max-w-6xl px-6 py-12">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f, i) => (
             <motion.div
               key={f.title}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.1 }}
-              className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl"
+              transition={{ delay: i * 0.08 }}
+              className="rounded-lg border border-border bg-card p-5"
             >
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10">
-                <f.icon className="h-5 w-5 text-indigo-400" />
+              <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-blue">
+                <f.icon className="h-4 w-4" />
               </div>
-              <h3 className="font-semibold text-white">{f.title}</h3>
-              <p className="mt-2 text-sm text-zinc-400">{f.desc}</p>
+              <h3 className="text-sm font-semibold text-foreground">{f.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{f.desc}</p>
             </motion.div>
           ))}
         </div>
       </section>
 
-      <section className="relative z-10 mx-auto max-w-7xl px-6 py-20">
-        <h2 className="mb-12 text-center text-3xl font-bold text-white">Simple Pricing</h2>
-        <div className="grid gap-6 md:grid-cols-3">
+      <section className="relative z-10 mx-auto max-w-6xl px-6 py-12">
+        <h2 className="mb-8 text-sm font-medium uppercase tracking-[0.15em] text-muted">Pricing</h2>
+        <div className="grid gap-4 md:grid-cols-3">
           {plans.map((plan) => (
             <div
               key={plan.name}
-              className={`rounded-2xl border p-8 backdrop-blur-xl ${
-                plan.popular ? "border-indigo-500/50 bg-indigo-500/5" : "border-white/10 bg-white/5"
-              }`}
+              className={cn(
+                "rounded-lg border p-6",
+                plan.popular ? "border-purple/40 bg-accent-muted" : "border-border bg-card"
+              )}
             >
               {plan.popular && (
-                <span className="mb-4 inline-block rounded-full bg-indigo-500 px-3 py-1 text-xs font-medium text-white">
-                  Most Popular
+                <span className="mb-4 inline-block rounded border border-purple/30 bg-background px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-lilac">
+                  Recommended
                 </span>
               )}
-              <h3 className="text-xl font-bold text-white">{plan.name}</h3>
+              <h3 className="text-lg font-semibold text-foreground">{plan.name}</h3>
               <p className="mt-2">
-                <span className="text-4xl font-bold text-white">{plan.price}</span>
-                <span className="text-zinc-500">/mo</span>
+                <span className="font-mono text-3xl font-semibold text-foreground">{plan.price}</span>
+                <span className="text-muted">/mo</span>
               </p>
-              <ul className="mt-6 space-y-3">
+              <ul className="mt-6 space-y-2.5">
                 {plan.features.map((f) => (
-                  <li key={f} className="flex items-center gap-2 text-sm text-zinc-300">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400" /> {f}
+                  <li key={f} className="flex items-center gap-2 text-sm text-muted">
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" /> {f}
                   </li>
                 ))}
               </ul>
@@ -121,8 +119,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="relative z-10 border-t border-white/5 py-8 text-center text-sm text-zinc-500">
-        &copy; 2026 ForexFlow. All rights reserved.
+      <footer className="relative z-10 border-t border-border py-6 text-center text-xs text-muted">
+        &copy; 2026 Trigga FX. All rights reserved.
       </footer>
     </div>
   );

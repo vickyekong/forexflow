@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import {
   LayoutDashboard, TrendingUp, Zap, BarChart3, Shield,
   BookOpen, Settings, Calendar, Users, CreditCard,
-  Moon, Sun, ChevronLeft, Activity, Bot,
+  Moon, Sun, ChevronLeft, Activity,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/components/providers/theme-provider";
@@ -26,28 +26,35 @@ const navItems = [
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
+function BrandMark({ size = "md" }: { size?: "sm" | "md" }) {
+  const box = size === "sm" ? "h-8 w-8 text-xs" : "h-9 w-9 text-sm";
+  return (
+    <div className={cn("flex shrink-0 items-center justify-center rounded-md border border-purple/40 bg-accent-muted font-mono font-bold text-lilac", box)}>
+      TF
+    </div>
+  );
+}
+
 export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
 
   return (
     <motion.aside
-      animate={{ width: collapsed ? 72 : 260 }}
-      className="fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-border bg-background/80 backdrop-blur-2xl"
+      animate={{ width: collapsed ? 72 : 248 }}
+      className="fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-border bg-card"
     >
-      <div className="flex h-16 items-center gap-3 border-b border-border px-4">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600">
-          <Bot className="h-5 w-5 text-white" />
-        </div>
+      <div className="flex h-14 items-center gap-3 border-b border-border px-4">
+        <BrandMark />
         {!collapsed && (
           <div>
-            <h1 className="text-sm font-bold text-foreground">ForexFlow</h1>
-            <p className="text-[10px] text-zinc-500">AI Trading Platform</p>
+            <h1 className="text-sm font-semibold tracking-tight text-foreground">Trigga FX</h1>
+            <p className="text-[10px] uppercase tracking-widest text-muted">Trading Terminal</p>
           </div>
         )}
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+      <nav className="flex-1 space-y-0.5 overflow-y-auto p-2">
         {navItems.map((item) => {
           const active = pathname === item.href;
           return (
@@ -55,10 +62,10 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200",
+                "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
                 active
-                  ? "bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 shadow-sm"
-                  : "text-muted hover:bg-surface hover:text-foreground"
+                  ? "border-l-2 border-purple bg-accent-muted pl-[10px] text-lilac"
+                  : "border-l-2 border-transparent text-muted hover:bg-surface hover:text-foreground"
               )}
             >
               <item.icon className="h-4 w-4 shrink-0" />
@@ -68,17 +75,17 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
         })}
       </nav>
 
-      <div className="space-y-1 border-t border-border p-3">
+      <div className="space-y-0.5 border-t border-border p-2">
         <button
           onClick={toggleTheme}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted hover:bg-surface"
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface hover:text-foreground"
         >
           {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           {!collapsed && <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>}
         </button>
         <button
           onClick={onToggle}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted hover:bg-surface"
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface hover:text-foreground"
         >
           <ChevronLeft className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")} />
           {!collapsed && <span>Collapse</span>}
@@ -90,18 +97,20 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
 
 export function TopBar() {
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/60 px-6 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/95 px-6 backdrop-blur-sm">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">Dashboard</h2>
-        <p className="text-xs text-muted">Real-time forex & stock intelligence</p>
+        <h2 className="text-sm font-semibold tracking-tight text-foreground">Dashboard</h2>
+        <p className="text-[11px] uppercase tracking-wider text-muted">Live FX & equities</p>
       </div>
       <div className="flex items-center gap-3">
         <NotificationBell />
-        <div className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2">
-          <div className="h-7 w-7 rounded-full bg-gradient-to-br from-indigo-400 to-violet-500" />
+        <div className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-muted font-mono text-[10px] font-bold text-lilac">
+            DT
+          </div>
           <div className="hidden sm:block">
             <p className="text-xs font-medium text-foreground">Demo Trader</p>
-            <p className="text-[10px] text-zinc-500">Pro Plan</p>
+            <p className="text-[10px] text-muted">Pro · Paper</p>
           </div>
         </div>
       </div>

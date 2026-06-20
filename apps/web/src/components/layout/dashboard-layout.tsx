@@ -7,15 +7,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[var(--gradient-from)] via-[var(--gradient-via)] to-[var(--background)]" />
+    <div className="fintech-shell min-h-screen bg-background">
       <Sidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
       <div
         className="relative transition-all duration-300"
-        style={{ marginLeft: collapsed ? 72 : 260 }}
+        style={{ marginLeft: collapsed ? 72 : 248 }}
       >
         <TopBar />
-        <main className="p-6">{children}</main>
+        <main className="p-5">{children}</main>
       </div>
     </div>
   );

@@ -26,11 +26,11 @@ export function NotificationBell() {
     <div className="relative" ref={panelRef}>
       <button
         onClick={() => setOpen(!open)}
-        className="relative rounded-xl bg-white/5 p-2.5 text-zinc-400 hover:bg-white/10 hover:text-white"
+        className="relative rounded-md border border-border bg-surface p-2.5 text-muted hover:border-purple/30 hover:text-lilac"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-indigo-500 text-[10px] text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-purple text-[10px] text-white">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -38,10 +38,10 @@ export function NotificationBell() {
 
       {open && (
         <GlassCard className="absolute right-0 top-12 z-50 w-96 overflow-hidden shadow-2xl">
-          <div className="flex items-center justify-between border-b border-white/5 px-4 py-3">
-            <h3 className="text-sm font-semibold text-white">Notifications</h3>
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+            <h3 className="text-sm font-semibold text-foreground">Notifications</h3>
             {unreadCount > 0 && (
-              <button onClick={markAllRead} className="flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300">
+              <button onClick={markAllRead} className="flex items-center gap-1 text-xs text-lilac hover:text-blue">
                 <Check className="h-3 w-3" /> Mark all read
               </button>
             )}
@@ -63,13 +63,13 @@ export function NotificationBell() {
                   key={n.id}
                   onClick={() => !n.is_read && markRead(n.id)}
                   className={cn(
-                    "w-full border-b border-white/5 px-4 py-3 text-left transition-colors hover:bg-white/[0.03]",
-                    !n.is_read && "bg-indigo-500/5"
+                    "w-full border-b border-border px-4 py-3 text-left transition-colors hover:bg-surface",
+                    !n.is_read && "bg-purple/5"
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-medium text-white">{n.title}</p>
-                    {!n.is_read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-indigo-500" />}
+                    <p className="text-sm font-medium text-foreground">{n.title}</p>
+                    {!n.is_read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-blue" />}
                   </div>
                   {n.body && <p className="mt-1 line-clamp-2 text-xs text-zinc-400">{n.body}</p>}
                   <p className="mt-1 text-[10px] text-zinc-600">

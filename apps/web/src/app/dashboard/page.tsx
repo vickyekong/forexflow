@@ -50,8 +50,8 @@ export default function DashboardPage() {
           </div>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-medium text-zinc-300">Latest AI Signals</h3>
-              <TrendingUp className="h-4 w-4 text-indigo-400" />
+              <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted">Latest AI Signals</h3>
+              <TrendingUp className="h-4 w-4 text-lilac" />
             </div>
             {demoSignals.map((signal) => (
               <SignalCard key={signal.id} signal={signal} />

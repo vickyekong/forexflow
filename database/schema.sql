@@ -1,4 +1,4 @@
--- ForexFlow PostgreSQL Schema
+-- Trigga FX PostgreSQL Schema
 -- Version: 1.0.0
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";

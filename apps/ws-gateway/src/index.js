@@ -139,4 +139,4 @@ function broadcast(channel, data) {
   }
 }
 
-console.log(`ForexFlow WebSocket Gateway running on ws://localhost:${PORT}`);
+console.log(`Trigga FX WebSocket Gateway running on ws://localhost:${PORT}`);

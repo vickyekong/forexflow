@@ -1,4 +1,4 @@
-# ForexFlow API Reference
+# Trigga FX API Reference
 
 Base URL: `http://localhost:8000/api/v1`
 

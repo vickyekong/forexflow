@@ -20,7 +20,7 @@ export default function BillingPage() {
         </GlassCard>
         <div className="grid gap-6 md:grid-cols-3">
           {plans.map((plan) => (
-            <GlassCard key={plan.id} className={`p-6 ${plan.current ? "border-indigo-500/50" : ""}`}>
+            <GlassCard key={plan.id} className={`p-6 ${plan.current ? "border-purple/50" : ""}`}>
               <h3 className="text-lg font-bold text-white">{plan.name}</h3>
               <p className="mt-1"><span className="text-3xl font-bold text-white">${plan.price}</span><span className="text-zinc-500">/mo</span></p>
               <ul className="mt-4 space-y-2">

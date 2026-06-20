@@ -1,4 +1,4 @@
-# ForexFlow UI Wireframes
+# Trigga FX UI Wireframes
 
 ## Design System
 
@@ -34,7 +34,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ [Logo ForexFlow]                    Sign In  [Get Started]  │
+│ [Logo Trigga FX]                    Sign In  [Get Started]  │
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
 │         AI-Powered Forex Intelligence                       │
