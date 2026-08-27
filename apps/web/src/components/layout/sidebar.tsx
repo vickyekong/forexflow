@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import {
   LayoutDashboard, TrendingUp, Zap, BarChart3, Shield,
   BookOpen, Settings, Calendar, Users, CreditCard,
-  Moon, Sun, ChevronLeft, Activity,
+  Moon, Sun, ChevronLeft, Activity, Webhook, KeyRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/components/providers/theme-provider";
@@ -23,6 +23,8 @@ const navItems = [
   { href: "/dashboard/analytics", label: "Analytics", icon: Activity },
   { href: "/dashboard/marketplace", label: "Strategy Market", icon: Users },
   { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
+  { href: "/dashboard/webhooks", label: "Webhooks", icon: Webhook },
+  { href: "/dashboard/vault", label: "Vault", icon: KeyRound },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
