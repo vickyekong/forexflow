@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import {
   KeyRound,
   Link2,
@@ -182,33 +182,34 @@ function providerLabel(provider: BrokerProvider) {
 export function WebhooksPlatformView() {
   const [endpoints, setEndpoints] = useState(seedEndpoints);
   const [deliveries] = useState(seedDeliveries);
-  const [name, setName] = useState("");
-  const [url, setUrl] = useState("");
-  const [event, setEvent] = useState("signal.created");
   const [notice, setNotice] = useState("");
 
   const inbound = endpoints.find((item) => item.kind === "inbound");
   const outbound = endpoints.filter((item) => item.kind === "outbound");
   const failing = endpoints.filter((item) => item.status === "failing").length;
 
-  const addOutbound = () => {
-    if (!name.trim() || !url.trim()) {
+  const addOutbound = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const name = String(data.get("name") ?? "").trim();
+    const url = String(data.get("url") ?? "").trim();
+    const eventName = String(data.get("event") ?? "signal.created");
+    if (!name || !url) {
       setNotice("Name and destination URL are required.");
       return;
     }
     const next: WebhookEndpoint = {
       id: randomToken("wh_"),
-      name: name.trim(),
+      name,
       kind: "outbound",
-      url: url.trim(),
-      events: [event],
+      url,
+      events: [eventName],
       status: "active",
       secretPrefix: randomToken("whsec_").slice(0, 8),
       lastDeliveryAt: null,
     };
     setEndpoints((prev) => [next, ...prev]);
-    setName("");
-    setUrl("");
+    event.currentTarget.reset();
     setNotice(`Created outbound endpoint “${next.name}”. Signing secret stays in the vault.`);
   };
 
@@ -260,28 +261,30 @@ export function WebhooksPlatformView() {
         title="Outbound destinations"
         description="Fan signals, fills, and risk events to your own automation."
       >
-        <div className="grid gap-3 md:grid-cols-[1fr_1.4fr_auto] md:items-end">
-          <div>
-            <label className="text-[11px] uppercase tracking-wider text-muted">Name</label>
-            <input value={name} onChange={(e) => setName(e.target.value)} className={fieldClassName()} placeholder="Desk Slack relay" />
+        <form onSubmit={addOutbound} className="space-y-3">
+          <div className="grid gap-3 md:grid-cols-[1fr_1.4fr_auto] md:items-end">
+            <div>
+              <label htmlFor="webhook-name" className="text-[11px] uppercase tracking-wider text-muted">Name</label>
+              <input id="webhook-name" name="name" className={fieldClassName()} placeholder="Desk Slack relay" />
+            </div>
+            <div>
+              <label htmlFor="webhook-url" className="text-[11px] uppercase tracking-wider text-muted">Destination URL</label>
+              <input id="webhook-url" name="url" className={fieldClassName()} placeholder="https://example.com/hooks/fx" />
+            </div>
+            <Button type="submit">
+              <Plus className="h-3.5 w-3.5" /> Add
+            </Button>
           </div>
-          <div>
-            <label className="text-[11px] uppercase tracking-wider text-muted">Destination URL</label>
-            <input value={url} onChange={(e) => setUrl(e.target.value)} className={fieldClassName()} placeholder="https://example.com/hooks/fx" />
+          <div className="flex flex-wrap items-center gap-3">
+            <select id="webhook-event" name="event" defaultValue="signal.created" className={`${fieldClassName()} max-w-xs`}>
+              <option value="signal.created">signal.created</option>
+              <option value="trade.opened">trade.opened</option>
+              <option value="trade.closed">trade.closed</option>
+              <option value="risk.drawdown">risk.drawdown</option>
+            </select>
+            {notice && <p className="text-sm text-lilac">{notice}</p>}
           </div>
-          <Button onClick={addOutbound}>
-            <Plus className="h-3.5 w-3.5" /> Add
-          </Button>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <select value={event} onChange={(e) => setEvent(e.target.value)} className={fieldClassName() + " max-w-xs"}>
-            <option value="signal.created">signal.created</option>
-            <option value="trade.opened">trade.opened</option>
-            <option value="trade.closed">trade.closed</option>
-            <option value="risk.drawdown">risk.drawdown</option>
-          </select>
-          {notice && <p className="text-sm text-lilac">{notice}</p>}
-        </div>
+        </form>
 
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
@@ -307,7 +310,7 @@ export function WebhooksPlatformView() {
                   <td className="py-3 text-xs text-muted">{formatRelative(item.lastDeliveryAt)}</td>
                   <td className="py-3">
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => toggleStatus(item.id)}>
+                      <Button type="button" variant="ghost" size="sm" onClick={() => toggleStatus(item.id)}>
                         {item.status === "paused" ? "Resume" : "Pause"}
                       </Button>
                       <button
@@ -374,23 +377,25 @@ export function WebhooksPlatformView() {
 export function VaultPlatformView() {
   const [keys, setKeys] = useState(seedKeys);
   const [brokers, setBrokers] = useState(seedBrokers);
-  const [keyName, setKeyName] = useState("");
-  const [permission, setPermission] = useState("signals:read");
   const [revealed, setRevealed] = useState<VaultApiKey | null>(null);
   const [notice, setNotice] = useState("");
 
   const activeKeys = useMemo(() => keys.filter((key) => key.status === "active").length, [keys]);
   const connectedBrokers = brokers.filter((broker) => broker.status === "connected").length;
 
-  const mintKey = () => {
-    if (!keyName.trim()) {
+  const mintKey = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const keyName = String(data.get("name") ?? "").trim();
+    const permission = String(data.get("permission") ?? "signals:read");
+    if (!keyName) {
       setNotice("Give the key a name before minting.");
       return;
     }
     const plaintext = randomToken("tf_live_");
     const next: VaultApiKey = {
       id: randomToken("key_"),
-      name: keyName.trim(),
+      name: keyName,
       prefix: plaintext.slice(0, 8),
       permissions: [permission],
       status: "active",
@@ -400,7 +405,7 @@ export function VaultPlatformView() {
     };
     setKeys((prev) => [next, ...prev]);
     setRevealed(next);
-    setKeyName("");
+    event.currentTarget.reset();
     setNotice("Copy the secret now. It will not be shown again.");
   };
 
@@ -449,29 +454,29 @@ export function VaultPlatformView() {
         description="Maps to the api_keys table. Permissions are stored as JSON."
         action={<KeyRound className="h-4 w-4 text-lilac" />}
       >
-        <div className="grid gap-3 md:grid-cols-[1fr_auto_auto] md:items-end">
+        <form onSubmit={mintKey} className="grid gap-3 md:grid-cols-[1fr_auto_auto] md:items-end">
           <div>
-            <label className="text-[11px] uppercase tracking-wider text-muted">Key name</label>
+            <label htmlFor="vault-key-name" className="text-[11px] uppercase tracking-wider text-muted">Key name</label>
             <input
-              value={keyName}
-              onChange={(e) => setKeyName(e.target.value)}
+              id="vault-key-name"
+              name="name"
               className={fieldClassName()}
               placeholder="CI paper trader"
             />
           </div>
           <div>
-            <label className="text-[11px] uppercase tracking-wider text-muted">Permission</label>
-            <select value={permission} onChange={(e) => setPermission(e.target.value)} className={fieldClassName()}>
+            <label htmlFor="vault-key-permission" className="text-[11px] uppercase tracking-wider text-muted">Permission</label>
+            <select id="vault-key-permission" name="permission" defaultValue="signals:read" className={fieldClassName()}>
               <option value="signals:read">signals:read</option>
               <option value="trades:write">trades:write</option>
               <option value="webhooks:write">webhooks:write</option>
               <option value="dashboard:read">dashboard:read</option>
             </select>
           </div>
-          <Button onClick={mintKey}>
+          <Button type="submit">
             <Plus className="h-3.5 w-3.5" /> Mint key
           </Button>
-        </div>
+        </form>
         {notice && <p className="mt-3 text-sm text-lilac">{notice}</p>}
 
         <div className="mt-5 overflow-x-auto">
@@ -498,6 +503,7 @@ export function VaultPlatformView() {
                   <td className="py-3 text-xs text-muted">{formatRelative(key.lastUsedAt)}</td>
                   <td className="py-3 text-right">
                     <Button
+                      type="button"
                       variant="ghost"
                       size="sm"
                       onClick={() => revokeKey(key.id)}
@@ -533,6 +539,7 @@ export function VaultPlatformView() {
                 {broker.isDemo ? "Practice / demo" : "Live"} · synced {formatRelative(broker.lastSyncAt)}
               </p>
               <Button
+                type="button"
                 variant={broker.status === "connected" ? "secondary" : "primary"}
                 size="sm"
                 className="mt-4 w-full"
