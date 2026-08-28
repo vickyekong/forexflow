@@ -122,7 +122,7 @@ app.include_router(webhooks.router, prefix=API_PREFIX)
 app.include_router(vault.router, prefix=API_PREFIX)
 app.include_router(journal.router, prefix=API_PREFIX)
 app.include_router(calendar.router, prefix=API_PREFIX)
-app.include_router(marketplace.router, prefix=API_PREFIX
+app.include_router(marketplace.router, prefix=API_PREFIX)
 
 
 @app.get("/health")
