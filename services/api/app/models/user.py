@@ -158,7 +158,7 @@ class BacktestRun(Base):
     sharpe_ratio: Mapped[Optional[Decimal]] = mapped_column(Numeric(10, 4))
     max_drawdown_pct: Mapped[Optional[Decimal]] = mapped_column(Numeric(10, 4))
     equity_curve: Mapped[Optional[list]] = mapped_column(JSONB)
-    status: Mapped[str] = mapped_column(trade_status_enum, default="pending")
+    status: Mapped[str] = mapped_column(String(20), default="pending")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
