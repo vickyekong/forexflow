@@ -1,5 +1,7 @@
 # Velocity merge
 
+Repository: [github.com/vickyekong/forexflow](https://github.com/vickyekong/forexflow)
+
 This branch recreates the Velocity platform-operations layer for Trigga FX. Checkout of `main` did not include merge patches or prior agent artifacts, so the UI, routes, and this note were rebuilt against the current dashboard design system.
 
 ## What landed

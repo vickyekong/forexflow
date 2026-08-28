@@ -1,5 +1,8 @@
 # Trigga FX — AI-Powered Forex Trading Platform
 
+**GitHub:** [github.com/vickyekong/forexflow](https://github.com/vickyekong/forexflow)  
+**Live:** [forexflow-mu.vercel.app](https://forexflow-mu.vercel.app)
+
 Production-grade SaaS platform for AI trade signal generation on **forex and stocks**, with automated execution, backtesting, and real-time market analysis.
 
 ## Architecture
