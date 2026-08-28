@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Zap, Shield, BarChart3, ArrowRight, CheckCircle2, LineChart, Github } from "lucide-react";
+import { Zap, Shield, BarChart3, ArrowRight, CheckCircle2, LineChart } from "lucide-react";
 import { Button } from "@/components/ui/glass-card";
 import { cn } from "@/lib/utils";
 
@@ -37,9 +37,8 @@ export default function LandingPage() {
             href="https://github.com/vickyekong/forexflow"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground"
+            className="text-sm text-muted hover:text-foreground"
           >
-            <Github className="h-4 w-4" />
             GitHub
           </a>
           <Link href="/login" className="text-sm text-muted hover:text-foreground">Sign In</Link>
