@@ -1,13 +1,13 @@
 """Trade journal API."""
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.schemas import JournalCreate, JournalResponse
-from app.models.user import JournalEntry, User
+from app.models.user import JournalEntry, Trade, User
 
 router = APIRouter(prefix="/journal", tags=["Journal"])
 
@@ -26,6 +26,12 @@ async def create_entry(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    if data.trade_id:
+        owned = await db.execute(
+            select(Trade).where(Trade.id == data.trade_id, Trade.user_id == user.id)
+        )
+        if not owned.scalar_one_or_none():
+            raise HTTPException(status_code=404, detail="Trade not found")
     entry = JournalEntry(
         user_id=user.id,
         trade_id=data.trade_id,

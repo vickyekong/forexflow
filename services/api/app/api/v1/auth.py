@@ -2,27 +2,45 @@
 
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from jose import JWTError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.rate_limit import limiter
 from app.core.security import (
     create_access_token,
     create_refresh_token,
+    decode_token,
     get_current_user,
     hash_password,
     verify_password,
 )
-from app.models.schemas import OnboardingComplete, TokenResponse, UserLogin, UserRegister, UserResponse
+from app.models.schemas import (
+    OnboardingComplete,
+    RefreshRequest,
+    TokenResponse,
+    UserLogin,
+    UserRegister,
+    UserResponse,
+)
 from app.models.user import Subscription, User
 from app.services.risk.manager import RiskManager
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
+def _tokens_for(user: User) -> TokenResponse:
+    return TokenResponse(
+        access_token=create_access_token(user.id, user.role),
+        refresh_token=create_refresh_token(user.id),
+    )
+
+
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-async def register(data: UserRegister, db: AsyncSession = Depends(get_db)):
+@limiter.limit("5/minute")
+async def register(request: Request, data: UserRegister, db: AsyncSession = Depends(get_db)):
     existing = await db.execute(select(User).where(User.email == data.email))
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -40,14 +58,12 @@ async def register(data: UserRegister, db: AsyncSession = Depends(get_db)):
     await RiskManager(db).get_or_create_profile(user.id)
     await db.flush()
 
-    return TokenResponse(
-        access_token=create_access_token(user.id, user.role),
-        refresh_token=create_refresh_token(user.id),
-    )
+    return _tokens_for(user)
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(data: UserLogin, db: AsyncSession = Depends(get_db)):
+@limiter.limit("10/minute")
+async def login(request: Request, data: UserLogin, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(User).where(User.email == data.email))
     user = result.scalar_one_or_none()
     if not user or not verify_password(data.password, user.password_hash):
@@ -57,11 +73,22 @@ async def login(data: UserLogin, db: AsyncSession = Depends(get_db)):
 
     user.last_login_at = datetime.now(timezone.utc)
     await db.flush()
+    return _tokens_for(user)
 
-    return TokenResponse(
-        access_token=create_access_token(user.id, user.role),
-        refresh_token=create_refresh_token(user.id),
-    )
+
+@router.post("/refresh", response_model=TokenResponse)
+@limiter.limit("20/minute")
+async def refresh(request: Request, data: RefreshRequest, db: AsyncSession = Depends(get_db)):
+    try:
+        payload = decode_token(data.refresh_token, "refresh")
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Invalid or expired refresh token")
+
+    result = await db.execute(select(User).where(User.id == payload["sub"], User.is_active == True))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid or expired refresh token")
+    return _tokens_for(user)
 
 
 @router.get("/me", response_model=UserResponse)
@@ -87,7 +114,8 @@ async def complete_onboarding(
 
 
 @router.post("/demo", response_model=TokenResponse)
-async def demo_login(db: AsyncSession = Depends(get_db)):
+@limiter.limit("10/minute")
+async def demo_login(request: Request, db: AsyncSession = Depends(get_db)):
     """Create or login demo account for development."""
     email = "demo@forexflow.io"
     result = await db.execute(select(User).where(User.email == email))
@@ -110,7 +138,4 @@ async def demo_login(db: AsyncSession = Depends(get_db)):
         user.last_login_at = datetime.now(timezone.utc)
         await db.flush()
 
-    return TokenResponse(
-        access_token=create_access_token(user.id, user.role),
-        refresh_token=create_refresh_token(user.id),
-    )
+    return _tokens_for(user)

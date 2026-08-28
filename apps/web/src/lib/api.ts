@@ -1,6 +1,24 @@
 import { API_BASE } from "@/lib/constants";
 
 const TOKEN_KEY = "forexflow_token";
+const SESSION_COOKIE = "forexflow_session";
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+function writeSessionCookie(present: boolean) {
+  if (typeof document === "undefined") return;
+  document.cookie = present
+    ? `${SESSION_COOKIE}=1; Path=/; SameSite=Lax; Max-Age=2592000`
+    : `${SESSION_COOKIE}=; Path=/; SameSite=Lax; Max-Age=0`;
+}
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -9,10 +27,19 @@ export function getToken(): string | null {
 
 export function setToken(token: string) {
   localStorage.setItem(TOKEN_KEY, token);
+  writeSessionCookie(true);
 }
 
 export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
+  writeSessionCookie(false);
+}
+
+function redirectToLogin() {
+  if (typeof window === "undefined") return;
+  const path = window.location.pathname;
+  if (path.startsWith("/login") || path.startsWith("/onboarding") || path === "/") return;
+  window.location.replace("/login");
 }
 
 export async function api<T>(
@@ -36,7 +63,11 @@ export async function api<T>(
         : Array.isArray(detail)
           ? detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(", ") || "Request failed"
           : `HTTP ${res.status}`;
-    throw new Error(message);
+    if (res.status === 401) {
+      clearToken();
+      redirectToLogin();
+    }
+    throw new ApiError(res.status, message);
   }
   return res.json();
 }

@@ -27,7 +27,9 @@ async def execute_trade(
     try:
         trade = await engine.execute_from_signal(user, data.signal_id, data.mode, data.lot_size)
     except ValueError as e:
-        raise HTTPException(status_code=409, detail=str(e))
+        detail = str(e)
+        code = 404 if detail == "Signal not found" else 409
+        raise HTTPException(status_code=code, detail=detail)
     resolver = InstrumentResolver(db)
     symbol = await resolver.symbol_for_trade(trade)
 

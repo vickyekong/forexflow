@@ -29,7 +29,7 @@ class TradingEngine:
         mode: str = "paper",
         lot_size: float | None = None,
     ) -> Trade:
-        signal = await self._get_signal(signal_id)
+        signal = await self._get_signal(signal_id, user.id)
         if signal.direction not in ("BUY", "SELL"):
             raise ValueError("Only BUY or SELL signals can be executed")
         if signal.entry_price is None or signal.stop_loss is None:
@@ -115,6 +115,9 @@ class TradingEngine:
         partial_pnl = float(trade.pnl or 0) * (pct / 100)
         return {"closed_qty": close_qty, "remaining_qty": remaining, "partial_pnl": partial_pnl}
 
-    async def _get_signal(self, signal_id: UUID) -> Signal:
-        result = await self.db.execute(select(Signal).where(Signal.id == signal_id))
-        return result.scalar_one()
+    async def _get_signal(self, signal_id: UUID, user_id: UUID) -> Signal:
+        result = await self.db.execute(select(Signal).where(Signal.id == signal_id, Signal.user_id == user_id))
+        signal = result.scalar_one_or_none()
+        if not signal:
+            raise ValueError("Signal not found")
+        return signal

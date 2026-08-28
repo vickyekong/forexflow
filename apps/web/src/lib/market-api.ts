@@ -44,6 +44,17 @@ export async function fetchPublicStocks(): Promise<MarketOverviewItem[]> {
   return res.json();
 }
 
+export async function loginAccount(email: string, password: string) {
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) throw new Error("Invalid credentials");
+  const data = await res.json();
+  setToken(data.access_token);
+}
+
 export async function demoLogin(): Promise<void> {
   const res = await fetch(`${API_BASE}/auth/demo`, { method: "POST" });
   if (!res.ok) throw new Error("Demo login failed");

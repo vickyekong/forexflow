@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/glass-card";
 import { cn } from "@/lib/utils";
-import { completeOnboarding, registerAccount } from "@/lib/market-api";
+import { completeOnboarding, fetchMe, isAuthenticated, registerAccount } from "@/lib/market-api";
 
 const steps = [
   { title: "Account", desc: "Create your Trigga FX login" },
@@ -26,6 +26,15 @@ export default function OnboardingPage() {
   const [risk, setRisk] = useState(1);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated()) return;
+    fetchMe()
+      .then(() => {
+        window.location.replace("/dashboard");
+      })
+      .catch(() => undefined);
+  }, []);
 
   const launch = async () => {
     setSaving(true);
