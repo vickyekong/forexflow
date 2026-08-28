@@ -30,8 +30,11 @@ class TradingEngine:
         lot_size: float | None = None,
     ) -> Trade:
         signal = await self._get_signal(signal_id)
+        if signal.direction not in ("BUY", "SELL"):
+            raise ValueError("Only BUY or SELL signals can be executed")
+        if signal.entry_price is None or signal.stop_loss is None:
+            raise ValueError("Signal is missing entry price or stop loss")
         asset_class = signal.asset_class or "forex"
-        symbol = await self.instruments.symbol_for_signal(signal)
 
         spread = 0.02 if asset_class == "stock" else 1.5
         risk_check = await self.risk_manager.validate_trade(
@@ -57,10 +60,7 @@ class TradingEngine:
         }
 
         if not risk_check.allowed:
-            trade = Trade(status="rejected", **trade_kwargs)
-            self.db.add(trade)
-            await self.db.flush()
-            return trade
+            raise ValueError(risk_check.reason or "Trade blocked by risk controls")
 
         final_size = risk_check.suggested_lot_size or default_size
         trade = Trade(

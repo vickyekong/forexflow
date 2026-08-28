@@ -9,7 +9,7 @@ import { GlassCard } from "@/components/ui/glass-card";
 export function EquityCurve({ data }: { data: { day: string; equity: number }[] }) {
   return (
     <GlassCard className="p-5">
-      <h3 className="mb-4 text-sm font-medium text-zinc-300">Equity Curve</h3>
+      <h3 className="mb-4 text-sm font-medium text-foreground">Equity Curve</h3>
       <ResponsiveContainer width="100%" height={280}>
         <AreaChart data={data}>
           <defs>
@@ -39,7 +39,7 @@ export function WinRateChart({ wins, losses }: { wins: number; losses: number })
   ];
   return (
     <GlassCard className="p-5">
-      <h3 className="mb-4 text-sm font-medium text-zinc-300">Win / Loss Ratio</h3>
+      <h3 className="mb-4 text-sm font-medium text-foreground">Win / Loss Ratio</h3>
       <ResponsiveContainer width="100%" height={200}>
         <BarChart data={data} barSize={48}>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />

@@ -14,8 +14,9 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
-from app.models.schemas import TokenResponse, UserLogin, UserRegister, UserResponse
+from app.models.schemas import OnboardingComplete, TokenResponse, UserLogin, UserRegister, UserResponse
 from app.models.user import Subscription, User
+from app.services.risk.manager import RiskManager
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -36,6 +37,7 @@ async def register(data: UserRegister, db: AsyncSession = Depends(get_db)):
 
     subscription = Subscription(user_id=user.id, tier="free", status="trialing")
     db.add(subscription)
+    await RiskManager(db).get_or_create_profile(user.id)
     await db.flush()
 
     return TokenResponse(
@@ -67,6 +69,23 @@ async def get_me(user: User = Depends(get_current_user)):
     return user
 
 
+@router.post("/onboarding", response_model=UserResponse)
+async def complete_onboarding(
+    data: OnboardingComplete,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    user.onboarding_completed = True
+    mgr = RiskManager(db)
+    profile = await mgr.get_or_create_profile(user.id)
+    if data.risk_pct is not None:
+        profile.max_risk_per_trade_pct = data.risk_pct
+    if data.max_open_trades is not None:
+        profile.max_open_trades = data.max_open_trades
+    await db.flush()
+    return user
+
+
 @router.post("/demo", response_model=TokenResponse)
 async def demo_login(db: AsyncSession = Depends(get_db)):
     """Create or login demo account for development."""
@@ -85,6 +104,7 @@ async def demo_login(db: AsyncSession = Depends(get_db)):
         db.add(user)
         await db.flush()
         db.add(Subscription(user_id=user.id, tier="pro", status="trialing"))
+        await RiskManager(db).get_or_create_profile(user.id)
         await db.flush()
     else:
         user.last_login_at = datetime.now(timezone.utc)

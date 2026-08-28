@@ -2,7 +2,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import {
-  demoLogin,
   fetchNotifications,
   fetchUnreadCount,
   isAuthenticated,
@@ -17,7 +16,6 @@ interface NotificationContextType {
   notifications: AppNotification[];
   unreadCount: number;
   authenticated: boolean;
-  loginDemo: () => Promise<void>;
   refresh: () => Promise<void>;
   markRead: (id: string) => Promise<void>;
   markAllRead: () => Promise<void>;
@@ -48,12 +46,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       /* API may be offline */
     }
   }, []);
-
-  const loginDemo = useCallback(async () => {
-    await demoLogin();
-    setAuthenticated(true);
-    await refresh();
-  }, [refresh]);
 
   const markRead = useCallback(async (id: string) => {
     if (!isAuthenticated()) return;
@@ -111,7 +103,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   return (
     <NotificationContext.Provider
-      value={{ notifications, unreadCount, authenticated, loginDemo, refresh, markRead, markAllRead, pushLocal }}
+      value={{ notifications, unreadCount, authenticated, refresh, markRead, markAllRead, pushLocal }}
     >
       {children}
     </NotificationContext.Provider>

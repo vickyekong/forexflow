@@ -13,7 +13,7 @@ Velocity is a client-side operations surface for two capabilities the backend al
 | Webhooks | `/dashboard/webhooks` | `POST /api/v1/webhooks/tradingview`, `notification_channel = webhook` |
 | Vault | `/dashboard/vault` | `api_keys`, `broker_accounts.credentials_encrypted`, audit action `api_key_create` |
 
-Inbound TradingView URL is derived from `NEXT_PUBLIC_API_URL` via `API_BASE` (`/webhooks/tradingview`). Outbound destinations, delivery history, key minting, and broker connect/disconnect are interactive demo state until dedicated management APIs exist.
+Inbound TradingView URL is derived from `NEXT_PUBLIC_API_URL` via `API_BASE` (`/webhooks/tradingview`). Vault keys, broker links, webhook endpoints, and delivery history persist through `/vault` and `/webhooks` APIs. TradingView ingest creates a signal and attempts a risk-checked paper fill.
 
 ## File map
 

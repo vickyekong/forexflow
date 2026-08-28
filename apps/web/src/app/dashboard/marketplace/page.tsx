@@ -1,29 +1,51 @@
 "use client";
+
+import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/layout/dashboard-layout";
 import { GlassCard, Badge } from "@/components/ui/glass-card";
-
-const strategies = [
-  { name: "Trend Rider Pro", author: "Alex M.", rating: 4.8, subscribers: 342, price: 29, winRate: 68 },
-  { name: "Scalp Master", author: "Sarah K.", rating: 4.5, subscribers: 189, price: 19, winRate: 72 },
-  { name: "Swing Force", author: "James L.", rating: 4.9, subscribers: 567, price: 49, winRate: 65 },
-];
+import { fetchStrategies, subscribeStrategy, type MarketStrategy } from "@/lib/market-api";
 
 export default function MarketplacePage() {
+  const [strategies, setStrategies] = useState<MarketStrategy[]>([]);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    fetchStrategies().then(setStrategies).catch((e) => setMessage(e.message));
+  }, []);
+
   return (
     <DashboardLayout>
+      {message && <p className="mb-4 text-sm text-lilac">{message}</p>}
+      {strategies.length === 0 && !message && (
+        <p className="text-sm text-muted">No marketplace strategies yet.</p>
+      )}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {strategies.map((s) => (
-          <GlassCard key={s.name} className="p-5" hover>
-            <h3 className="font-semibold text-white">{s.name}</h3>
-            <p className="text-xs text-zinc-500">by {s.author}</p>
-            <div className="mt-3 flex items-center gap-3 text-xs text-zinc-400">
+          <GlassCard key={s.id} className="p-5" hover>
+            <h3 className="font-semibold text-foreground">{s.name}</h3>
+            <p className="text-xs text-muted">by {s.author}</p>
+            <p className="mt-2 text-sm text-muted">{s.description}</p>
+            <div className="mt-3 flex items-center gap-3 text-xs text-muted">
               <span>★ {s.rating}</span>
               <span>{s.subscribers} subs</span>
-              <span>{s.winRate}% win</span>
+              <span>{Math.round((s.win_rate ?? 0) * 100)}% win</span>
             </div>
             <div className="mt-4 flex items-center justify-between">
-              <span className="text-lg font-bold text-white">${s.price}/mo</span>
-              <Badge variant="buy">Subscribe</Badge>
+              <span className="text-lg font-bold text-foreground">${s.price}/mo</span>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const updated = await subscribeStrategy(s.id);
+                    setStrategies((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+                    setMessage(`Subscribed to ${updated.name}`);
+                  } catch (e) {
+                    setMessage(e instanceof Error ? e.message : "Subscribe failed");
+                  }
+                }}
+              >
+                <Badge variant="buy">Subscribe</Badge>
+              </button>
             </div>
           </GlassCard>
         ))}

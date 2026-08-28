@@ -126,6 +126,118 @@ class RiskProfileResponse(BaseModel):
     max_open_trades: int
     max_spread_pips: float
     emergency_shutdown: bool
+    open_trades: int = 0
+    daily_pnl: float = 0
+    daily_drawdown_pct: float = 0
+    account_balance: float = 10000
+
+
+class OnboardingComplete(BaseModel):
+    risk_pct: Optional[float] = 1.0
+    max_open_trades: Optional[int] = 5
+
+
+class SubscriptionResponse(BaseModel):
+    tier: str
+    status: str
+    current_period_end: Optional[datetime] = None
+    billing_configured: bool = False
+
+
+class JournalCreate(BaseModel):
+    title: str
+    content: Optional[str] = None
+    mood: Optional[str] = None
+    trade_id: Optional[UUID] = None
+    tags: list[str] = []
+
+
+class JournalResponse(BaseModel):
+    id: UUID
+    title: Optional[str]
+    content: Optional[str]
+    mood: Optional[str]
+    tags: list = []
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class CalendarEventResponse(BaseModel):
+    id: UUID
+    event_name: str
+    currency: Optional[str]
+    impact: Optional[str]
+    forecast: Optional[str]
+    previous: Optional[str]
+    actual: Optional[str]
+    event_time: datetime
+
+
+class StrategyResponse(BaseModel):
+    id: UUID
+    name: str
+    description: Optional[str] = None
+    author: str = "Trigga FX"
+    price: float
+    rating: float
+    subscribers: int
+    win_rate: Optional[float] = None
+
+
+class VaultKeyCreate(BaseModel):
+    name: str
+    permission: str = "signals:read"
+
+
+class VaultKeyResponse(BaseModel):
+    id: UUID
+    name: str
+    prefix: str
+    permissions: list[str]
+    status: str
+    last_used_at: Optional[datetime]
+    created_at: datetime
+    plaintext: Optional[str] = None
+
+
+class BrokerResponse(BaseModel):
+    id: UUID
+    provider: str
+    label: Optional[str]
+    account_mask: str
+    status: str
+    is_demo: bool
+    last_sync_at: Optional[datetime]
+
+
+class WebhookCreate(BaseModel):
+    name: str
+    url: str
+    event: str = "signal.created"
+
+
+class WebhookEndpointResponse(BaseModel):
+    id: UUID
+    name: str
+    kind: str
+    url: str
+    events: list[str]
+    status: str
+    secret_prefix: str
+    last_delivery_at: Optional[datetime]
+    plaintext_secret: Optional[str] = None
+
+
+class WebhookDeliveryResponse(BaseModel):
+    id: UUID
+    endpoint_id: UUID
+    event: str
+    status: str
+    status_code: Optional[int]
+    latency_ms: Optional[int]
+    received_at: datetime
+    payload_preview: Optional[str]
 
 
 # ─── Market Data ────────────────────────────────────────────────

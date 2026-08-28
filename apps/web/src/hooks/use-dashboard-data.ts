@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  demoLogin,
   fetchDashboardStats,
   fetchEquityCurve,
   fetchSignals,
@@ -38,7 +37,11 @@ export function useDashboardData() {
     setLoading(true);
     setError(null);
     try {
-      if (!isAuthenticated()) await demoLogin();
+      if (!isAuthenticated()) {
+        setError("Sign in to load account data");
+        setLoading(false);
+        return;
+      }
 
       const [nextStats, nextSignals, nextTrades, nextCurve] = await Promise.all([
         fetchDashboardStats(),

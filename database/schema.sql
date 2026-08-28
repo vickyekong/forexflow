@@ -369,6 +369,36 @@ CREATE TABLE ml_feedback (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- ─── WEBHOOKS ───────────────────────────────────────────────────
+
+CREATE TABLE webhook_endpoints (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name VARCHAR(100) NOT NULL,
+    kind VARCHAR(20) NOT NULL,
+    url TEXT NOT NULL,
+    events JSONB DEFAULT '[]',
+    status VARCHAR(20) DEFAULT 'active',
+    secret_hash VARCHAR(64) NOT NULL,
+    secret_prefix VARCHAR(12) NOT NULL,
+    last_delivery_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX webhook_endpoints_user_inbound
+    ON webhook_endpoints (user_id) WHERE kind = 'inbound';
+
+CREATE TABLE webhook_deliveries (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    endpoint_id UUID NOT NULL REFERENCES webhook_endpoints(id) ON DELETE CASCADE,
+    event VARCHAR(50) NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    status_code INT,
+    latency_ms INT,
+    payload_preview TEXT,
+    received_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- ─── TRADE JOURNAL ──────────────────────────────────────────────
 
 CREATE TABLE journal_entries (

@@ -7,10 +7,25 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.security import get_current_user
+from app.models.schemas import SubscriptionResponse
 from app.models.user import Subscription, User
 
 router = APIRouter(prefix="/billing", tags=["Billing"])
 settings = get_settings()
+
+
+@router.get("/subscription", response_model=SubscriptionResponse)
+async def get_subscription(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Subscription).where(Subscription.user_id == user.id))
+    sub = result.scalar_one_or_none()
+    if not sub:
+        return SubscriptionResponse(tier="free", status="trialing", billing_configured=bool(settings.stripe_secret_key))
+    return SubscriptionResponse(
+        tier=sub.tier,
+        status=sub.status,
+        current_period_end=sub.current_period_end,
+        billing_configured=bool(settings.stripe_secret_key),
+    )
 
 
 @router.post("/checkout")
@@ -19,15 +34,29 @@ async def create_checkout(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    if tier not in ("starter", "pro", "enterprise"):
+        raise HTTPException(status_code=400, detail=f"Invalid tier: {tier}")
+
+    result = await db.execute(select(Subscription).where(Subscription.user_id == user.id))
+    sub = result.scalar_one_or_none()
+    if not sub:
+        sub = Subscription(user_id=user.id, tier="free", status="trialing")
+        db.add(sub)
+        await db.flush()
+
     if not settings.stripe_secret_key:
-        raise HTTPException(status_code=503, detail="Billing not configured")
+        sub.tier = tier
+        sub.status = "active"
+        await db.flush()
+        return {"checkout_url": None, "tier": tier, "status": "active"}
 
     import stripe
     stripe.api_key = settings.stripe_secret_key
 
     price_map = {
-        "starter": settings.stripe_price_starter if hasattr(settings, "stripe_price_starter") else None,
-        "pro": settings.stripe_price_pro if hasattr(settings, "stripe_price_pro") else None,
+        "starter": settings.stripe_price_starter,
+        "pro": settings.stripe_price_pro,
+        "enterprise": settings.stripe_price_enterprise,
     }
     price_id = price_map.get(tier)
     if not price_id:
