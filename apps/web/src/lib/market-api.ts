@@ -241,7 +241,7 @@ export interface BacktestResult {
   sharpe_ratio: number | null;
   max_drawdown_pct: number | null;
   final_balance: number | null;
-  equity_curve: { day?: string; equity: number }[] | null;
+  equity_curve: { day?: string; time?: string; equity: number }[] | null;
   status: string;
 }
 

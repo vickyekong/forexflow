@@ -1,16 +1,18 @@
 """TradingView webhook receiver and user webhook management."""
 
 import hashlib
+import hmac
 import secrets
 from datetime import datetime, timezone
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.rate_limit import limiter
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.schemas import WebhookCreate, WebhookDeliveryResponse, WebhookEndpointResponse
@@ -161,7 +163,9 @@ async def list_deliveries(user: User = Depends(get_current_user), db: AsyncSessi
 
 
 @router.post("/tradingview")
+@limiter.limit("60/minute")
 async def tradingview_webhook(
+    request: Request,
     alert: TradingViewAlert,
     x_webhook_secret: str = Header(default=""),
     db: AsyncSession = Depends(get_db),
@@ -179,7 +183,10 @@ async def tradingview_webhook(
     if endpoint:
         user_result = await db.execute(select(User).where(User.id == endpoint.user_id))
         user = user_result.scalar_one_or_none()
-    elif settings.tradingview_webhook_secret and x_webhook_secret == settings.tradingview_webhook_secret:
+    elif settings.tradingview_webhook_secret and hmac.compare_digest(
+        hashlib.sha256(x_webhook_secret.encode("utf-8")).digest(),
+        hashlib.sha256(settings.tradingview_webhook_secret.encode("utf-8")).digest(),
+    ):
         user_result = await db.execute(select(User).where(User.email == "demo@forexflow.io"))
         user = user_result.scalar_one_or_none()
     else:

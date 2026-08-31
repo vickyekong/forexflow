@@ -72,11 +72,17 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   useEffect(() => {
-    const token = getToken();
-    if (!token) return;
+    if (!getToken()) return;
 
-    const ws = new WebSocket(`${WS_URL}?token=${token}`);
+    const ws = new WebSocket(WS_URL);
     wsRef.current = ws;
+
+    ws.onopen = () => {
+      const token = getToken();
+      if (token) {
+        ws.send(JSON.stringify({ type: "auth", token }));
+      }
+    };
 
     ws.onmessage = (event) => {
       try {

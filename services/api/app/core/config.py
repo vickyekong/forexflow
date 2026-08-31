@@ -105,6 +105,9 @@ class Settings(BaseSettings):
         if values.get("jwt_secret") in (None, "change-me") and os.getenv("JWT_SECRET"):
             values["jwt_secret"] = os.getenv("JWT_SECRET")
 
+        if os.getenv("VERCEL") and values.get("jwt_secret") in (None, "change-me"):
+            raise ValueError("JWT_SECRET must be set to a strong value in production")
+
         return values
 
 

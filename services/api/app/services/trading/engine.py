@@ -7,7 +7,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.user import Signal, Trade, User
+from app.models.user import CurrencyPair, Signal, Trade, User
 from app.services.instruments.resolver import InstrumentResolver
 from app.services.risk.manager import RiskManager
 
@@ -76,9 +76,14 @@ class TradingEngine:
         await self.db.flush()
         return trade
 
-    async def close_trade(self, trade_id: UUID, exit_price: float, reason: str = "manual") -> Trade:
-        result = await self.db.execute(select(Trade).where(Trade.id == trade_id))
-        trade = result.scalar_one()
+    async def close_trade(self, trade_id: UUID, exit_price: float, reason: str = "manual", user_id: UUID | None = None) -> Trade:
+        query = select(Trade).where(Trade.id == trade_id)
+        if user_id is not None:
+            query = query.where(Trade.user_id == user_id)
+        result = await self.db.execute(query)
+        trade = result.scalar_one_or_none()
+        if not trade:
+            raise ValueError("Trade not found")
         trade.exit_price = Decimal(str(exit_price))
         trade.status = "closed"
         trade.closed_at = datetime.now(timezone.utc)
@@ -95,6 +100,11 @@ class TradingEngine:
             trade.pnl_pips = Decimal(str(round(exit_price - entry, 2)))
         else:
             pip_size = 0.0001
+            if trade.pair_id:
+                pair_row = await self.db.execute(select(CurrencyPair).where(CurrencyPair.id == trade.pair_id))
+                pair = pair_row.scalar_one_or_none()
+                if pair and pair.pip_size:
+                    pip_size = float(pair.pip_size)
             if trade.direction == "BUY":
                 pips = (exit_price - entry) / pip_size
             else:

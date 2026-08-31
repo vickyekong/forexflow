@@ -69,6 +69,15 @@ async def lifespan(app: FastAPI):
                 CREATE UNIQUE INDEX IF NOT EXISTS webhook_endpoints_user_inbound
                 ON webhook_endpoints (user_id) WHERE kind = 'inbound'
             """))
+            await conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS strategy_subscriptions (
+                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    strategy_id UUID NOT NULL REFERENCES strategies(id) ON DELETE CASCADE,
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    UNIQUE (user_id, strategy_id)
+                )
+            """))
     except Exception:
         pass
     await live_market_stream.start()

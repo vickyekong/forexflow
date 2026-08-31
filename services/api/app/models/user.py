@@ -5,7 +5,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Optional
 
-from sqlalchemy import Boolean, DateTime, Enum as PgEnum, ForeignKey, Integer, LargeBinary, Numeric, String, Text, func
+from sqlalchemy import Boolean, DateTime, Enum as PgEnum, ForeignKey, Integer, LargeBinary, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -294,4 +294,16 @@ class Strategy(Base):
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0"))
     rating: Mapped[Decimal] = mapped_column(Numeric(3, 2), default=Decimal("0"))
     total_subscribers: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class StrategySubscription(Base):
+    __tablename__ = "strategy_subscriptions"
+    __table_args__ = (
+        UniqueConstraint("user_id", "strategy_id", name="uq_strategy_subscriptions_user_strategy"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
+    strategy_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("strategies.id", ondelete="CASCADE"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

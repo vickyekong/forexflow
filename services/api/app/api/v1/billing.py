@@ -17,7 +17,7 @@ settings = get_settings()
 @router.get("/subscription", response_model=SubscriptionResponse)
 async def get_subscription(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Subscription).where(Subscription.user_id == user.id))
-    sub = result.scalar_one_or_none()
+    sub = result.scalars().first()
     if not sub:
         return SubscriptionResponse(tier="free", status="trialing", billing_configured=bool(settings.stripe_secret_key))
     return SubscriptionResponse(
@@ -38,7 +38,7 @@ async def create_checkout(
         raise HTTPException(status_code=400, detail=f"Invalid tier: {tier}")
 
     result = await db.execute(select(Subscription).where(Subscription.user_id == user.id))
-    sub = result.scalar_one_or_none()
+    sub = result.scalars().first()
     if not sub:
         sub = Subscription(user_id=user.id, tier="free", status="trialing")
         db.add(sub)
@@ -63,7 +63,7 @@ async def create_checkout(
         raise HTTPException(status_code=400, detail=f"Invalid tier: {tier}")
 
     result = await db.execute(select(Subscription).where(Subscription.user_id == user.id))
-    sub = result.scalar_one_or_none()
+    sub = result.scalars().first()
 
     customer_id = sub.stripe_customer_id if sub else None
     if not customer_id:
@@ -105,7 +105,19 @@ async def stripe_webhook(request: Request, db: AsyncSession = Depends(get_db)):
         )
         sub = result.scalar_one_or_none()
         if sub:
-            sub.status = sub_data["status"]
+            mapped = {
+                "active": "active",
+                "past_due": "past_due",
+                "canceled": "canceled",
+                "cancelled": "canceled",
+                "trialing": "trialing",
+                "unpaid": "past_due",
+                "incomplete": "trialing",
+                "incomplete_expired": "canceled",
+                "paused": "canceled",
+            }.get(str(sub_data.get("status") or ""))
+            if mapped:
+                sub.status = mapped
             await db.flush()
 
     return {"status": "ok"}

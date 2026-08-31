@@ -40,7 +40,7 @@ export default function BacktestPage() {
   };
 
   const curve = (result?.equity_curve ?? []).map((p, i) => ({
-    day: p.day || `T${i}`,
+    day: p.day || p.time || `T${i}`,
     equity: typeof p.equity === "number" ? p.equity : Number(p.equity ?? 10000),
   }));
 

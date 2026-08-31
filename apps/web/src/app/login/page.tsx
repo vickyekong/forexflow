@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/glass-card";
 import { demoLogin, fetchMe, isAuthenticated, loginAccount } from "@/lib/market-api";
@@ -9,7 +10,17 @@ import { demoLogin, fetchMe, isAuthenticated, loginAccount } from "@/lib/market-
 const inputClass =
   "mt-1 w-full rounded-md border border-border bg-surface px-4 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent/50 focus:outline-none";
 
+function safeNextPath(raw: string | null): string {
+  if (!raw) return "/dashboard";
+  if (raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("\\")) {
+    return raw;
+  }
+  return "/dashboard";
+}
+
 export default function LoginPage() {
+  const searchParams = useSearchParams();
+  const nextPath = safeNextPath(searchParams.get("next"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -22,19 +33,19 @@ export default function LoginPage() {
     }
     fetchMe()
       .then(() => {
-        window.location.replace("/dashboard");
+        window.location.replace(nextPath);
       })
       .catch(() => {
         setChecking(false);
       });
-  }, []);
+  }, [nextPath]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     try {
       await loginAccount(email, password);
-      window.location.href = "/dashboard";
+      window.location.href = nextPath;
     } catch {
       setError("Login failed. Try demo access below.");
     }
@@ -43,7 +54,7 @@ export default function LoginPage() {
   const handleDemo = async () => {
     try {
       await demoLogin();
-      window.location.href = "/dashboard";
+      window.location.href = nextPath;
     } catch {
       setError("Demo login failed — is the API running?");
     }

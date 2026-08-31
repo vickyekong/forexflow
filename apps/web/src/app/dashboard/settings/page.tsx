@@ -24,7 +24,7 @@ export default function SettingsPage() {
           setPrefs(p);
           setTelegramId(p.telegram_chat_id || "");
         })
-        .catch(() => setMessage("Connect with demo login to manage notifications"));
+        .catch(() => setMessage("Could not load notification preferences. Is the API running?"));
     }
   }, []);
 

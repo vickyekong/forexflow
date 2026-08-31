@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.schemas import StrategyResponse
-from app.models.user import Strategy, User
+from app.models.user import Strategy, StrategySubscription, User
 
 router = APIRouter(prefix="/marketplace", tags=["Marketplace"])
 
@@ -65,10 +65,30 @@ async def list_strategies(user: User = Depends(get_current_user), db: AsyncSessi
 
 @router.post("/{strategy_id}/subscribe", response_model=StrategyResponse)
 async def subscribe(strategy_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Strategy).where(Strategy.id == strategy_id))
+    result = await db.execute(
+        select(Strategy).where(Strategy.id == strategy_id, Strategy.is_marketplace == True)
+    )
     strategy = result.scalar_one_or_none()
     if not strategy:
         raise HTTPException(status_code=404, detail="Strategy not found")
+    existing = await db.execute(
+        select(StrategySubscription).where(
+            StrategySubscription.user_id == user.id,
+            StrategySubscription.strategy_id == strategy.id,
+        )
+    )
+    if existing.scalar_one_or_none():
+        return StrategyResponse(
+            id=strategy.id,
+            name=strategy.name,
+            description=strategy.description,
+            author="Trigga FX",
+            price=float(strategy.price or 0),
+            rating=float(strategy.rating or 0),
+            subscribers=strategy.total_subscribers or 0,
+            win_rate=float((strategy.config or {}).get("win_rate") or 0.65),
+        )
+    db.add(StrategySubscription(user_id=user.id, strategy_id=strategy.id))
     strategy.total_subscribers = (strategy.total_subscribers or 0) + 1
     await db.flush()
     return StrategyResponse(

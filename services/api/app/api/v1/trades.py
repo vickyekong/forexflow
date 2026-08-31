@@ -133,7 +133,10 @@ async def close_trade(
         price = float(tick.get("bid") or tick.get("ask") or trade_row.entry_price or 0)
 
     engine = TradingEngine(db)
-    trade = await engine.close_trade(trade_id, price)
+    try:
+        trade = await engine.close_trade(trade_id, price, user_id=user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
     symbol = await resolver.symbol_for_trade(trade)
 
     from app.models.user import JournalEntry

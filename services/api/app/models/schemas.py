@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field
@@ -46,8 +46,8 @@ class UserResponse(BaseModel):
 
 class SignalGenerateRequest(BaseModel):
     symbol: str
-    asset_class: str = "forex"  # forex | stock
-    timeframe: str = "1h"
+    asset_class: Literal["forex", "stock"] = "forex"
+    timeframe: Literal["1m", "5m", "15m", "1h", "4h", "1d"] = "1h"
     strategy_id: Optional[UUID] = None
 
 
@@ -70,8 +70,8 @@ class SignalResponse(BaseModel):
 
 class TradeExecuteRequest(BaseModel):
     signal_id: UUID
-    mode: str = "paper"
-    lot_size: Optional[float] = None
+    mode: Literal["paper", "demo", "live"] = "paper"
+    lot_size: Optional[float] = Field(default=None, gt=0)
 
 
 class TradeResponse(BaseModel):
@@ -93,11 +93,11 @@ class TradeResponse(BaseModel):
 
 class BacktestRequest(BaseModel):
     symbol: str
-    asset_class: str = "forex"
-    timeframe: str = "1h"
+    asset_class: Literal["forex", "stock"] = "forex"
+    timeframe: Literal["1m", "5m", "15m", "1h", "4h", "1d"] = "1h"
     start_date: datetime
     end_date: datetime
-    initial_balance: float = 10000
+    initial_balance: float = Field(default=10000, gt=0)
     strategy_config: Optional[dict[str, Any]] = None
 
 
@@ -117,10 +117,10 @@ class BacktestResponse(BaseModel):
 # ─── Risk ───────────────────────────────────────────────────────
 
 class RiskProfileUpdate(BaseModel):
-    max_daily_drawdown_pct: Optional[float] = None
-    max_risk_per_trade_pct: Optional[float] = None
-    max_open_trades: Optional[int] = None
-    max_spread_pips: Optional[float] = None
+    max_daily_drawdown_pct: Optional[float] = Field(default=None, ge=0.1, le=50)
+    max_risk_per_trade_pct: Optional[float] = Field(default=None, ge=0.1, le=10)
+    max_open_trades: Optional[int] = Field(default=None, ge=1, le=50)
+    max_spread_pips: Optional[float] = Field(default=None, ge=0.1, le=100)
     emergency_shutdown: Optional[bool] = None
 
 
@@ -176,6 +176,8 @@ class CalendarEventResponse(BaseModel):
     previous: Optional[str]
     actual: Optional[str]
     event_time: datetime
+
+    model_config = {"from_attributes": True}
 
 
 class StrategyResponse(BaseModel):
@@ -242,6 +244,8 @@ class WebhookDeliveryResponse(BaseModel):
     latency_ms: Optional[int]
     received_at: datetime
     payload_preview: Optional[str]
+
+    model_config = {"from_attributes": True}
 
 
 # ─── Market Data ────────────────────────────────────────────────
