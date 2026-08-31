@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
@@ -12,13 +12,12 @@ const inputClass =
 
 function safeNextPath(raw: string | null): string {
   if (!raw) return "/dashboard";
-  if (raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("\\")) {
-    return raw;
-  }
-  return "/dashboard";
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return "/dashboard";
+  if (!raw.startsWith("/dashboard")) return "/dashboard";
+  return raw;
 }
 
-export default function LoginPage() {
+function LoginForm() {
   const searchParams = useSearchParams();
   const nextPath = safeNextPath(searchParams.get("next"));
   const [email, setEmail] = useState("");
@@ -98,5 +97,19 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="fintech-shell flex min-h-screen items-center justify-center bg-background text-sm text-muted">
+          Checking session…
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }
