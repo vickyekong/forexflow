@@ -33,6 +33,14 @@ export default function LandingPage() {
           </div>
         </div>
         <div className="flex items-center gap-4">
+          <a
+            href="https://github.com/vickyekong/forexflow"
+            target="_blank"
+            rel="noreferrer"
+            className="text-sm text-muted hover:text-foreground"
+          >
+            GitHub
+          </a>
           <Link href="/login" className="text-sm text-muted hover:text-foreground">Sign In</Link>
           <Link href="/onboarding">
             <Button>Get Started <ArrowRight className="h-4 w-4" /></Button>
@@ -121,6 +129,10 @@ export default function LandingPage() {
 
       <footer className="relative z-10 border-t border-border py-6 text-center text-xs text-muted">
         &copy; 2026 Trigga FX. All rights reserved.
+        {" · "}
+        <a href="https://github.com/vickyekong/forexflow" target="_blank" rel="noreferrer" className="hover:text-foreground">
+          github.com/vickyekong/forexflow
+        </a>
       </footer>
     </div>
   );

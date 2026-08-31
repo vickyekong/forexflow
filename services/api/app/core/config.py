@@ -25,6 +25,9 @@ class Settings(BaseSettings):
 
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""
+    stripe_price_starter: str = ""
+    stripe_price_pro: str = ""
+    stripe_price_enterprise: str = ""
 
     oanda_api_key: str = ""
     oanda_account_id: str = ""
@@ -101,6 +104,9 @@ class Settings(BaseSettings):
 
         if values.get("jwt_secret") in (None, "change-me") and os.getenv("JWT_SECRET"):
             values["jwt_secret"] = os.getenv("JWT_SECRET")
+
+        if os.getenv("VERCEL") and values.get("jwt_secret") in (None, "change-me"):
+            raise ValueError("JWT_SECRET must be set to a strong value in production")
 
         return values
 

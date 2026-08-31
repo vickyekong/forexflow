@@ -7,7 +7,6 @@ import {
   fetchNotificationPreferences,
   sendTestNotification,
   updateNotificationPreferences,
-  demoLogin,
   isAuthenticated,
   type NotificationPreferences,
 } from "@/lib/market-api";
@@ -25,7 +24,7 @@ export default function SettingsPage() {
           setPrefs(p);
           setTelegramId(p.telegram_chat_id || "");
         })
-        .catch(() => setMessage("Connect with demo login to manage notifications"));
+        .catch(() => setMessage("Could not load notification preferences. Is the API running?"));
     }
   }, []);
 
@@ -34,7 +33,8 @@ export default function SettingsPage() {
     setMessage("");
     try {
       if (!isAuthenticated()) {
-        await demoLogin();
+        setMessage("Sign in to save preferences");
+        return;
       }
       const base = prefs ?? {
         channels: ["web"],
@@ -70,7 +70,8 @@ export default function SettingsPage() {
     setMessage("");
     try {
       if (!isAuthenticated()) {
-        await demoLogin();
+        setMessage("Sign in to send a test");
+        return;
       }
       await handleSave();
       const result = await sendTestNotification();
@@ -89,19 +90,19 @@ export default function SettingsPage() {
     <DashboardLayout>
       <div className="mx-auto max-w-2xl space-y-6">
         <GlassCard className="p-6">
-          <h2 className="font-semibold text-white">Notification Channels</h2>
-          <p className="mt-1 text-sm text-zinc-400">Configure how you receive signal and trade alerts</p>
+          <h2 className="font-semibold text-foreground">Notification Channels</h2>
+          <p className="mt-1 text-sm text-muted">Configure how you receive signal and trade alerts</p>
 
           <div className="mt-4 space-y-4">
             <div>
-              <label className="text-xs text-zinc-500">Telegram Chat ID</label>
+              <label className="text-xs text-muted">Telegram Chat ID</label>
               <input
                 value={telegramId}
                 onChange={(e) => setTelegramId(e.target.value)}
                 placeholder="e.g. 123456789"
-                className="mt-1 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white"
+                className="mt-1 w-full rounded-md border border-border bg-surface px-4 py-2.5 text-sm text-foreground"
               />
-              <p className="mt-1 text-[10px] text-zinc-600">Message @userinfobot on Telegram to get your chat ID</p>
+              <p className="mt-1 text-[10px] text-muted">Message @userinfobot on Telegram to get your chat ID</p>
             </div>
 
             {[
@@ -111,7 +112,7 @@ export default function SettingsPage() {
               { key: "email_enabled" as const, label: "Email delivery" },
               { key: "market_commentary" as const, label: "Market commentary" },
             ].map(({ key, label }) => (
-              <label key={key} className="flex items-center justify-between text-sm text-zinc-300">
+              <label key={key} className="flex items-center justify-between text-sm text-foreground">
                 {label}
                 <input
                   type="checkbox"

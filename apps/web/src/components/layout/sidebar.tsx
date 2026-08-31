@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   LayoutDashboard, TrendingUp, Zap, BarChart3, Shield,
   BookOpen, Settings, Calendar, Users, CreditCard,
-  Moon, Sun, ChevronLeft, Activity,
+  Moon, Sun, ChevronLeft, Activity, Webhook, KeyRound, LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/components/providers/theme-provider";
 import { NotificationBell } from "@/components/notifications/notification-bell";
+import { clearToken } from "@/lib/api";
 
 const navItems = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -23,6 +25,8 @@ const navItems = [
   { href: "/dashboard/analytics", label: "Analytics", icon: Activity },
   { href: "/dashboard/marketplace", label: "Strategy Market", icon: Users },
   { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
+  { href: "/dashboard/webhooks", label: "Webhooks", icon: Webhook },
+  { href: "/dashboard/vault", label: "Vault", icon: KeyRound },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
@@ -77,6 +81,16 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
 
       <div className="space-y-0.5 border-t border-border p-2">
         <button
+          onClick={() => {
+            clearToken();
+            window.location.href = "/login";
+          }}
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface hover:text-foreground"
+        >
+          <LogOut className="h-4 w-4" />
+          {!collapsed && <span>Sign out</span>}
+        </button>
+        <button
           onClick={toggleTheme}
           className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface hover:text-foreground"
         >
@@ -96,6 +110,20 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
 }
 
 export function TopBar() {
+  const [name, setName] = useState("Trader");
+  const [initials, setInitials] = useState("TF");
+
+  useEffect(() => {
+    import("@/lib/market-api").then(({ fetchMe }) => {
+      fetchMe()
+        .then((user) => {
+          const display = user.full_name || user.email.split("@")[0];
+          setName(display);
+          setInitials(display.slice(0, 2).toUpperCase());
+        })
+        .catch(() => undefined);
+    });
+  }, []);
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/95 px-6 backdrop-blur-sm">
       <div>
@@ -106,11 +134,11 @@ export function TopBar() {
         <NotificationBell />
         <div className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5">
           <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-muted font-mono text-[10px] font-bold text-lilac">
-            DT
+            {initials}
           </div>
           <div className="hidden sm:block">
-            <p className="text-xs font-medium text-foreground">Demo Trader</p>
-            <p className="text-[10px] text-muted">Pro · Paper</p>
+            <p className="text-xs font-medium text-foreground">{name}</p>
+            <p className="text-[10px] text-muted">Paper</p>
           </div>
         </div>
       </div>

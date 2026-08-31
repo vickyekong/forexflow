@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/layout/dashboard-layout";
 import { GlassCard, Badge, Button } from "@/components/ui/glass-card";
 import { quantityLabel, type AssetClass } from "@/lib/constants";
-import { demoLogin, fetchTrades, isAuthenticated, type TradeItem } from "@/lib/market-api";
+import { closeTrade, fetchTrades, isAuthenticated, type TradeItem } from "@/lib/market-api";
 import { RefreshCw } from "lucide-react";
 
 export default function TradesPage() {
@@ -17,7 +17,10 @@ export default function TradesPage() {
     setLoading(true);
     setError(null);
     try {
-      if (!isAuthenticated()) await demoLogin();
+      if (!isAuthenticated()) {
+        setError("Sign in to load trades");
+        return;
+      }
       const data = await fetchTrades(filter === "all" ? undefined : filter);
       setTrades(data);
     } catch (e) {
@@ -73,12 +76,13 @@ export default function TradesPage() {
                   <th className="px-6 py-4">SL / TP</th>
                   <th className="px-6 py-4">Size</th>
                   <th className="px-6 py-4">PnL</th>
+                  <th className="px-6 py-4" />
                 </tr>
               </thead>
               <tbody>
                 {!loading && trades.length === 0 && (
                   <tr>
-                    <td colSpan={9} className="px-6 py-10 text-center text-muted">
+                    <td colSpan={10} className="px-6 py-10 text-center text-muted">
                       No trades yet. Execute a signal from the Signals page.
                     </td>
                   </tr>
@@ -97,6 +101,24 @@ export default function TradesPage() {
                       <td className="px-6 py-4 text-muted">{t.lot_size} {quantityLabel(t.asset_class).toLowerCase()}</td>
                       <td className={`px-6 py-4 font-medium ${pnl >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                         {t.status === "closed" ? `${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}` : "—"}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        {t.status === "open" && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={async () => {
+                              try {
+                                await closeTrade(t.id);
+                                await load();
+                              } catch (e) {
+                                setError(e instanceof Error ? e.message : "Close failed");
+                              }
+                            }}
+                          >
+                            Close
+                          </Button>
+                        )}
                       </td>
                     </tr>
                   );

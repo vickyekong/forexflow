@@ -7,7 +7,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.user import Signal, Trade, User
+from app.models.user import CurrencyPair, Signal, Trade, User
 from app.services.instruments.resolver import InstrumentResolver
 from app.services.risk.manager import RiskManager
 
@@ -29,9 +29,12 @@ class TradingEngine:
         mode: str = "paper",
         lot_size: float | None = None,
     ) -> Trade:
-        signal = await self._get_signal(signal_id)
+        signal = await self._get_signal(signal_id, user.id)
+        if signal.direction not in ("BUY", "SELL"):
+            raise ValueError("Only BUY or SELL signals can be executed")
+        if signal.entry_price is None or signal.stop_loss is None:
+            raise ValueError("Signal is missing entry price or stop loss")
         asset_class = signal.asset_class or "forex"
-        symbol = await self.instruments.symbol_for_signal(signal)
 
         spread = 0.02 if asset_class == "stock" else 1.5
         risk_check = await self.risk_manager.validate_trade(
@@ -57,10 +60,7 @@ class TradingEngine:
         }
 
         if not risk_check.allowed:
-            trade = Trade(status="rejected", **trade_kwargs)
-            self.db.add(trade)
-            await self.db.flush()
-            return trade
+            raise ValueError(risk_check.reason or "Trade blocked by risk controls")
 
         final_size = risk_check.suggested_lot_size or default_size
         trade = Trade(
@@ -76,9 +76,14 @@ class TradingEngine:
         await self.db.flush()
         return trade
 
-    async def close_trade(self, trade_id: UUID, exit_price: float, reason: str = "manual") -> Trade:
-        result = await self.db.execute(select(Trade).where(Trade.id == trade_id))
-        trade = result.scalar_one()
+    async def close_trade(self, trade_id: UUID, exit_price: float, reason: str = "manual", user_id: UUID | None = None) -> Trade:
+        query = select(Trade).where(Trade.id == trade_id)
+        if user_id is not None:
+            query = query.where(Trade.user_id == user_id)
+        result = await self.db.execute(query)
+        trade = result.scalar_one_or_none()
+        if not trade:
+            raise ValueError("Trade not found")
         trade.exit_price = Decimal(str(exit_price))
         trade.status = "closed"
         trade.closed_at = datetime.now(timezone.utc)
@@ -95,6 +100,11 @@ class TradingEngine:
             trade.pnl_pips = Decimal(str(round(exit_price - entry, 2)))
         else:
             pip_size = 0.0001
+            if trade.pair_id:
+                pair_row = await self.db.execute(select(CurrencyPair).where(CurrencyPair.id == trade.pair_id))
+                pair = pair_row.scalar_one_or_none()
+                if pair and pair.pip_size:
+                    pip_size = float(pair.pip_size)
             if trade.direction == "BUY":
                 pips = (exit_price - entry) / pip_size
             else:
@@ -115,6 +125,9 @@ class TradingEngine:
         partial_pnl = float(trade.pnl or 0) * (pct / 100)
         return {"closed_qty": close_qty, "remaining_qty": remaining, "partial_pnl": partial_pnl}
 
-    async def _get_signal(self, signal_id: UUID) -> Signal:
-        result = await self.db.execute(select(Signal).where(Signal.id == signal_id))
-        return result.scalar_one()
+    async def _get_signal(self, signal_id: UUID, user_id: UUID) -> Signal:
+        result = await self.db.execute(select(Signal).where(Signal.id == signal_id, Signal.user_id == user_id))
+        signal = result.scalar_one_or_none()
+        if not signal:
+            raise ValueError("Signal not found")
+        return signal

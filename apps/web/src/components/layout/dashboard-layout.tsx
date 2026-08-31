@@ -2,9 +2,19 @@
 
 import { useState } from "react";
 import { Sidebar, TopBar } from "@/components/layout/sidebar";
+import { useRequireAuth } from "@/hooks/use-require-auth";
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const ready = useRequireAuth();
   const [collapsed, setCollapsed] = useState(false);
+
+  if (!ready) {
+    return (
+      <div className="fintech-shell flex min-h-screen items-center justify-center bg-background text-sm text-muted">
+        Checking session…
+      </div>
+    );
+  }
 
   return (
     <div className="fintech-shell min-h-screen bg-background">

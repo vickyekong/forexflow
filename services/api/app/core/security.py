@@ -16,7 +16,7 @@ from app.core.database import get_db
 from app.models.user import User
 
 settings = get_settings()
-security = HTTPBearer()
+security = HTTPBearer(auto_error=False)
 
 
 def hash_password(password: str) -> str:
@@ -39,20 +39,28 @@ def create_refresh_token(user_id: UUID) -> str:
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
+def decode_token(token: str, expected_type: str) -> dict:
+    payload = jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
+    if payload.get("type") != expected_type or not payload.get("sub"):
+        raise JWTError("Invalid token type")
+    return payload
+
+
 async def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
     db: AsyncSession = Depends(get_db),
 ) -> User:
-    token = credentials.credentials
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid or expired token",
         headers={"WWW-Authenticate": "Bearer"},
     )
+    if credentials is None or credentials.scheme.lower() != "bearer" or not credentials.credentials:
+        raise credentials_exception
     try:
-        payload = jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
+        payload = decode_token(credentials.credentials, "access")
         user_id: Optional[str] = payload.get("sub")
-        if user_id is None or payload.get("type") != "access":
+        if user_id is None:
             raise credentials_exception
     except JWTError:
         raise credentials_exception

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { demoMarket, demoStocks } from "@/lib/api";
 import { fetchPublicForex, fetchPublicStocks, type MarketOverviewItem } from "@/lib/market-api";
 import { WS_URL } from "@/lib/constants";
 
@@ -16,8 +15,8 @@ function applyTick(items: MarketOverviewItem[], tick: MarketOverviewItem): Marke
 }
 
 export function useLiveMarket() {
-  const [forex, setForex] = useState<MarketOverviewItem[]>(demoMarket);
-  const [stocks, setStocks] = useState<MarketOverviewItem[]>(demoStocks);
+  const [forex, setForex] = useState<MarketOverviewItem[]>([]);
+  const [stocks, setStocks] = useState<MarketOverviewItem[]>([]);
   const [connected, setConnected] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);

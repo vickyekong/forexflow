@@ -5,10 +5,9 @@ import { Bell, Check, Wifi, WifiOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNotifications } from "@/components/providers/notification-provider";
 import { GlassCard } from "@/components/ui/glass-card";
-import { Button } from "@/components/ui/glass-card";
 
 export function NotificationBell() {
-  const { notifications, unreadCount, authenticated, loginDemo, markRead, markAllRead } = useNotifications();
+  const { notifications, unreadCount, authenticated, markRead, markAllRead } = useNotifications();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -49,13 +48,10 @@ export function NotificationBell() {
 
           {!authenticated ? (
             <div className="p-6 text-center">
-              <p className="text-sm text-zinc-400">Sign in to receive signal and trade alerts</p>
-              <Button size="sm" className="mt-3" onClick={() => loginDemo().then(() => setOpen(false))}>
-                Enable Demo Notifications
-              </Button>
+              <p className="text-sm text-muted">Sign in to receive signal and trade alerts</p>
             </div>
           ) : notifications.length === 0 ? (
-            <div className="p-6 text-center text-sm text-zinc-500">No notifications yet</div>
+            <div className="p-6 text-center text-sm text-muted">No notifications yet</div>
           ) : (
             <div className="max-h-80 overflow-y-auto">
               {notifications.map((n) => (
@@ -71,8 +67,8 @@ export function NotificationBell() {
                     <p className="text-sm font-medium text-foreground">{n.title}</p>
                     {!n.is_read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-blue" />}
                   </div>
-                  {n.body && <p className="mt-1 line-clamp-2 text-xs text-zinc-400">{n.body}</p>}
-                  <p className="mt-1 text-[10px] text-zinc-600">
+                  {n.body && <p className="mt-1 line-clamp-2 text-xs text-muted">{n.body}</p>}
+                  <p className="mt-1 text-[10px] text-muted">
                     {new Date(n.sent_at).toLocaleString()}
                   </p>
                 </button>
@@ -87,7 +83,7 @@ export function NotificationBell() {
 
 export function LiveDataIndicator({ connected, lastUpdated }: { connected: boolean; lastUpdated: Date | null }) {
   return (
-    <div className="flex items-center gap-2 text-xs text-zinc-500">
+    <div className="flex items-center gap-2 text-xs text-muted">
       {connected ? (
         <Wifi className="h-3.5 w-3.5 text-emerald-400" />
       ) : (

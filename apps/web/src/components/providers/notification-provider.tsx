@@ -2,7 +2,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import {
-  demoLogin,
   fetchNotifications,
   fetchUnreadCount,
   isAuthenticated,
@@ -17,7 +16,6 @@ interface NotificationContextType {
   notifications: AppNotification[];
   unreadCount: number;
   authenticated: boolean;
-  loginDemo: () => Promise<void>;
   refresh: () => Promise<void>;
   markRead: (id: string) => Promise<void>;
   markAllRead: () => Promise<void>;
@@ -49,12 +47,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const loginDemo = useCallback(async () => {
-    await demoLogin();
-    setAuthenticated(true);
-    await refresh();
-  }, [refresh]);
-
   const markRead = useCallback(async (id: string) => {
     if (!isAuthenticated()) return;
     await markNotificationRead(id);
@@ -80,11 +72,17 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   useEffect(() => {
-    const token = getToken();
-    if (!token) return;
+    if (!getToken()) return;
 
-    const ws = new WebSocket(`${WS_URL}?token=${token}`);
+    const ws = new WebSocket(WS_URL);
     wsRef.current = ws;
+
+    ws.onopen = () => {
+      const token = getToken();
+      if (token) {
+        ws.send(JSON.stringify({ type: "auth", token }));
+      }
+    };
 
     ws.onmessage = (event) => {
       try {
@@ -111,7 +109,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   return (
     <NotificationContext.Provider
-      value={{ notifications, unreadCount, authenticated, loginDemo, refresh, markRead, markAllRead, pushLocal }}
+      value={{ notifications, unreadCount, authenticated, refresh, markRead, markAllRead, pushLocal }}
     >
       {children}
     </NotificationContext.Provider>

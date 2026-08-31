@@ -101,12 +101,19 @@ async def get_risk_profile(
 ):
     mgr = RiskManager(db)
     profile = await mgr.get_or_create_profile(user.id)
+    open_count = await mgr._count_open_trades(user.id)
+    daily_pnl = await mgr._daily_pnl(user.id)
+    balance = 10000.0
     return RiskProfileResponse(
         max_daily_drawdown_pct=float(profile.max_daily_drawdown_pct),
         max_risk_per_trade_pct=float(profile.max_risk_per_trade_pct),
         max_open_trades=profile.max_open_trades,
         max_spread_pips=float(profile.max_spread_pips),
         emergency_shutdown=profile.emergency_shutdown,
+        open_trades=open_count,
+        daily_pnl=round(daily_pnl, 2),
+        daily_drawdown_pct=round(abs(min(daily_pnl, 0)) / balance * 100, 2),
+        account_balance=balance,
     )
 
 
@@ -127,4 +134,8 @@ async def update_risk_profile(
         max_open_trades=profile.max_open_trades,
         max_spread_pips=float(profile.max_spread_pips),
         emergency_shutdown=profile.emergency_shutdown,
+        open_trades=await mgr._count_open_trades(user.id),
+        daily_pnl=round(await mgr._daily_pnl(user.id), 2),
+        daily_drawdown_pct=round(abs(min(await mgr._daily_pnl(user.id), 0)) / 10000 * 100, 2),
+        account_balance=10000,
     )

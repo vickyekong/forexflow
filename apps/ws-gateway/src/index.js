@@ -58,6 +58,17 @@ function handleMessage(ws, msg) {
   if (!client) return;
 
   switch (msg.type) {
+    case "auth": {
+      const userId = authenticate(msg.token);
+      if (userId) {
+        client.userId = userId;
+        client.mode = "full";
+        ws.send(JSON.stringify({ type: "authenticated", userId, mode: "full" }));
+      } else {
+        ws.send(JSON.stringify({ type: "error", message: "Invalid token" }));
+      }
+      break;
+    }
     case "subscribe":
       if (msg.symbols) {
         msg.symbols.forEach((s) => client.subscriptions.add(s));
